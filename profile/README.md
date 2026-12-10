@@ -2,7 +2,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/glaux-hero-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="assets/glaux-hero-light.svg" />
-    <img alt="Glaux" src="assets/glaux-hero-light.svg" width="780" />
+    <img alt="Glaux" src="assets/glaux-hero-light.svg" width="540" />
   </picture>
 </p>
 
