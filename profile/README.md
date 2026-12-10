@@ -1,3 +1,11 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/glaux-hero-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="assets/glaux-hero-light.svg" />
+    <img alt="Glaux" src="assets/glaux-hero-light.svg" width="780" />
+  </picture>
+</p>
+
 # Glaux
 
 Immutable-by-default Ethereum smart account with a dormant [FIPS 205](https://doi.org/10.6028/NIST.FIPS.205) (`SLH-DSA-SHA2-128s`) post-quantum reserve and chain-agnostic migration (`MIGRA`).
@@ -21,4 +29,5 @@ Six deterministic `CREATE2` contracts (`F`, `V`, `C`, `R`, `I`, `Entry`) share i
 ## Background and contact
 
 - Technical writeup: [A standalone SLH-DSA verifier and a dormant post-quantum reserve for Ethereum accounts](https://ethresear.ch/t/a-standalone-slh-dsa-verifier-and-a-dormant-post-quantum-reserve-for-ethereum-accounts/26347) (`ethresear.ch`)
+- Community discussion: [Dormant SLH-DSA reserve, MIGRA, live 3-Sepolia candidate, and ERC-4337/ERC-7562 limits in glaux v0.4.0](https://ethereum-magicians.org/t/dormant-slh-dsa-reserve-migra-live-3-sepolia-candidate-and-erc-4337-erc-7562-limits-in-glaux-v0-4-0/30722) (Ethereum Magicians)
 - Security disclosures: report privately via the repository's GitHub Security Advisories or email `glaux-eth@protonmail.com`
