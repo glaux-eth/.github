@@ -1,0 +1,24 @@
+# Glaux
+
+Immutable-by-default Ethereum smart account with a dormant [FIPS 205](https://doi.org/10.6028/NIST.FIPS.205) (`SLH-DSA-SHA2-128s`) post-quantum reserve and chain-agnostic migration (`MIGRA`).
+
+Holders authorize everyday spending with classical keys (`secp256k1`, `P-256`, or `WebAuthn`) at zero ongoing post-quantum verification overhead, while keeping two-key hash-based recovery authority committed inside the `CREATE2` address across chains.
+
+> **Unaudited pre-release (`canonical: false`).** All listed deployments and packages are experimental and for testing only. Do not use them for real funds.
+
+## Repositories
+
+| Repository | Scope | Current status |
+| --- | --- | --- |
+| [`glaux-eth/glaux`](https://github.com/glaux-eth/glaux) | Core smart account contracts (`GlauxAccount`, `GlauxCold`, `GlauxChecks`, `GlauxEntry`), Python oracle, recovery CLI, and [`@glaux-eth/sdk`](https://www.npmjs.com/package/@glaux-eth/sdk) | `v0.4.0` pre-release; [`@glaux-eth/sdk@0.1.0-alpha.0`](https://www.npmjs.com/package/@glaux-eth/sdk) on npm |
+| [`glaux-eth/slh-dsa-verifier`](https://github.com/glaux-eth/slh-dsa-verifier) | Standalone, zero-dependency Pure `SLH-DSA-SHA2-128s` Solidity verifier (`2,058 B` runtime, `forge install glaux-eth/slh-dsa-verifier`) | Parity-locked to `glaux@90db430`; `11/11` Prague and Osaka tests passing |
+| [`glaux-eth/fips205-evm-bench`](https://github.com/glaux-eth/fips205-evm-bench) | Reproducible 3-transport EVM conformance and gas kit (`GlauxPure`, Circle Arc `ArcIPQ`, `Draft8538Raw` / `EIP-8538`) + fixed `ArcDualPathSlhVerifier` (`make reproduce`) | `87` vectors, `783` comparisons, `0` unexplained disagreements |
+
+## Testnet candidate deployments (`canonical: false`)
+
+Six deterministic `CREATE2` contracts (`F`, `V`, `C`, `R`, `I`, `Entry`) share identical addresses and runtime code hashes on **Arbitrum Sepolia** (`421614`), **Base Sepolia** (`84532`), and **Ethereum Sepolia** (`11155111`). In particular, `GlauxSlhVerifier` (`V`) is deployed at `0x8E54Ce06A80620061bf0c54251F5F888b800CAf9` across all three testnets.
+
+## Background and contact
+
+- Technical writeup: [A standalone SLH-DSA verifier and a dormant post-quantum reserve for Ethereum accounts](https://ethresear.ch/t/a-standalone-slh-dsa-verifier-and-a-dormant-post-quantum-reserve-for-ethereum-accounts/26347) (`ethresear.ch`)
+- Security disclosures: report privately via the repository's GitHub Security Advisories or email `glaux-eth@protonmail.com`
