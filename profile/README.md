@@ -8,9 +8,9 @@
 
 # Glaux
 
-Ethereum smart account with a dormant [FIPS 205](https://doi.org/10.6028/NIST.FIPS.205) (`SLH-DSA-SHA2-128s`) post-quantum reserve, native `100% PQ-only` birth (`n = 0`), opt-in ERC-7579 modularity (`Glaux7579Adapter`, OFF by default), chain-agnostic migration (`MIGRA`), and a user-controlled post-quantum-only core upgrade channel (`Specification §8`).
+Glaux develops a smart account for personal self-custody on Ethereum and compatible EVM networks. With four classical keys, a holder who loses both keys on a phone can use two keys kept elsewhere to replace them at the same address. The protocol requires no approval from a wallet provider.
 
-Holders authorize everyday spending with classical keys (`secp256k1`, `P-256`, or `WebAuthn`) at zero ongoing post-quantum verification overhead—or initialize directly in `MODE_PQ` from block 0 (`n = 0`)—while keeping two-key hash-based recovery, module kill-switch control (`O(1)` quorum epoch/module rotation), and upgrade authority committed inside the `CREATE2` address across chains. No global admin keys exist.
+The account can start with post-quantum keys or switch later with two usable reserve keys.
 
 > **Unaudited pre-release (`canonical: false`).** All listed deployments and packages are experimental and for testing only. Do not use them for real funds.
 
