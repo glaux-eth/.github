@@ -8,24 +8,52 @@
 
 # Glaux
 
-Glaux develops a smart account for personal self-custody on Ethereum and compatible EVM networks. With four classical keys, a holder who loses both keys on a phone can use two keys kept elsewhere to replace them at the same address. The protocol requires no approval from a wallet provider.
-
-The account can start with post-quantum keys or switch later with two usable reserve keys.
+Glaux is a **personal self-custody smart account for Ethereum and compatible EVM networks**. If a phone holds two of four keys and goes missing, the holder can use the other two to replace both lost keys at the same address. No wallet provider has to approve the change.
 
 > **Unaudited pre-release (`canonical: false`).** All listed deployments and packages are experimental and for testing only. Do not use them for real funds.
+
+## Why Glaux exists
+
+A seed phrase can restore a lost wallet. Anyone with a complete copy can restore it too. Recovering access never revokes a stolen copy or reverses a finalized transfer.
+
+A daily wallet, a wallet for new apps and a savings vault can all share one seed. One leak can then expose all three. Separate seeds limit the damage, but each adds a secret to copy or split, store in separate places and test. Keeping every backup together concentrates the risk again.
+
+[Wallet designs](https://github.com/glaux-eth/glaux/blob/main/docs/comparison.md) make different trade-offs. Any enrolled passkey can spend alone in a `1-of-n` passkey account. With EIP-7702, the original private key can replace the delegation and bypass its policy. Service-assisted wallets can depend on a provider for signing or recovery. A chain-bound multisig may need fresh votes from retired keys on a network that missed an update.
+
+## What sets Glaux apart
+
+- **Two equal votes.** Any two of three or four classical keys can spend or replace a key. Each incoming key proves possession. The core requires no master seed or vendor cosigner. It has no underlying EOA key, administrator or protocol fee. Network gas still applies.
+- **A choice of devices.** Mix phone keys, passkeys, roaming FIDO2 keys and hardware or software wallets. Keep an exit pair (`C+D`) outside the daily phone and its sync account. If one unlocked device or session controls both daily keys (`A+B`), they form a single compromise domain. Someone controlling both can spend before recovery. WebAuthn credentials depend on their `rpId`. Device compatibility remains unverified.
+- **Recovery without the original app.** Keep the account address or `BirthSegment` and save unpublished changes. A compatible client can rebuild published state from accessible logs and calldata. Recovery still requires a usable pair and gas on the target network. The SDK's `verifyAddressClaim` and `glaux-sdk verify-address` check the address and creation proofs offline.
+- **One address across matching deployments.** Sign a key change once and deliver it on each network. Old keys retain their votes until delivery. On an untouched network, `GlauxEntry` and `updateAndSpend` can combine creation, catch-up and a spend by the current pair in one transaction.
+- **A choice of cryptography.** Start with a dormant `SLH-DSA-SHA2-128s` reserve or with two to four post-quantum keys and no classical keys. Two usable current reserve keys (`m >= 2`) can authorize migration (`MIGRA`) on a hybrid account. The same threshold governs core replacement (`SEL_UPGRADE`) at the existing address in either model. A hybrid account retains classical spending until each network applies migration.
+- **Optional spending policies.** ERC-7579 is off by default. The core checks eight protected storage slots when a module returns. An active module can move funds until revocation or epoch rotation takes effect on that network. A module freeze leaves two-key core spending available.
+
+## Release `v0.9.0`
+
+The unbroadcast candidate keeps the six `v0.6.0` core contracts frozen. The [opt-in suite](https://github.com/glaux-eth/glaux#opt-in-contracts-in-v090) covers classical spending caps and transfer delays, post-quantum daily and policy modules, L1-to-L2 keystore proofs, account introspection and experimental batch validation. All are unaudited and off by default. Network qualification, formal quantum random oracle model analysis and an external audit remain open.
+
+`TransparentFriBatchVerifier` checks polynomial proximity and boundary openings. Anyone can prove an arbitrary header. It cannot authenticate `SLH-DSA` signatures. No STARK verifier, proof program or parameter set is qualified.
 
 ## Repositories
 
 | Repository | Scope | Current status |
 | --- | --- | --- |
-| [`glaux-eth/glaux`](https://github.com/glaux-eth/glaux) | Flagship smart account monorepo: core contracts (`GlauxAccount`, `GlauxCold`, `GlauxChecks`, `GlauxEntry`), opt-in modules (`Glaux7579Adapter` `1.1.0`, `FalconSessionValidator`, `StarkBatchAggregator`, `GlauxPqDailyModule`, `GlauxPqPolicyModule`), Python oracle/recovery/verification CLI, and [`@glaux-eth/sdk`](https://www.npmjs.com/package/@glaux-eth/sdk) | `v0.8.0` unaudited pre-release (`16bd087e`; 6 frozen `v0.6.0` core contracts unchanged; 5 opt-in `src/modules/` contracts OFF by default, `634/634` `100%` LCOV branch coverage, `764/764` SDK tests, unbroadcast `chains` in candidate manifest); `v0.4.0` broadcast live on 3 Sepolia testnets (`2026-12-10`); [`@glaux-eth/sdk@0.1.0-alpha.0`](https://www.npmjs.com/package/@glaux-eth/sdk) on npm (`0.8.0` in repo) |
-| [`glaux-eth/slh-dsa-verifier`](https://github.com/glaux-eth/slh-dsa-verifier) | Standalone, zero-dependency Pure `SLH-DSA-SHA2-128s` Solidity verifier (`127` SLOC, `2,058 B` runtime, zero storage, `forge install glaux-eth/slh-dsa-verifier`) | `v0.1.0` unaudited release; byte-identical to `glaux` `v0.4.0`–`v0.8.0`; `18/18` Prague and Osaka tests passing; Safe, EIP-7702, ERC-7579, and precompile examples; `AUDIT_REQUEST.md` |
-| [`glaux-eth/fips205-evm-bench`](https://github.com/glaux-eth/fips205-evm-bench) | Reproducible 3-transport EVM conformance and gas kit (`GlauxPure`, Circle Arc `ArcIPQ`, `Draft8538Raw` / `EIP-8538`) + fixed `ArcDualPathSlhVerifier` (`make reproduce`) | `140` vectors, `1,260` comparisons across Prague and Osaka, `0` unexplained disagreements; `68` canonical EIP-8538 vectors (`python/export_eip8538_vectors.py`) |
-| [`glaux-eth/pq-compact-module`](https://github.com/glaux-eth/pq-compact-module) | Experimental, **off-by-default** Falcon-512 everyday spending module (`CompactModuleV2`, `CompactKeyRegistry`) and SHAKE/Keccak verifiers for `ANCHORED \| MODE_PQ` Glaux accounts | Experimental, unaudited, separate from the frozen `glaux v0.6.0`–`v0.8.0` core; `6/6` CI checks passing |
+| [`glaux-eth/glaux`](https://github.com/glaux-eth/glaux) | Account contracts, opt-in modules, Python verification and recovery tools, and [`@glaux-eth/sdk`](https://www.npmjs.com/package/@glaux-eth/sdk) | `v0.9.0` for the local test bench only. The [release record](https://github.com/glaux-eth/glaux/blob/main/CHANGELOG.md) lists 28 contracts pinned with `canonical: false` and 1,043 SDK tests across 70 suites. SDK `0.9.0` is in the repository. [`0.1.0-alpha.0`](https://www.npmjs.com/package/@glaux-eth/sdk) was published to npm. |
+| [`glaux-eth/slh-dsa-verifier`](https://github.com/glaux-eth/slh-dsa-verifier) | Standalone, zero-dependency Solidity verifier for Pure `SLH-DSA-SHA2-128s` | Unaudited `v0.1.0`. The verifier matches the one in Glaux `v0.9.0`. |
+| [`glaux-eth/fips205-evm-bench`](https://github.com/glaux-eth/fips205-evm-bench) | Reproducible conformance and gas tests for `GlauxPure`, Circle Arc `ArcIPQ` and `Draft8538Raw` | `140` vectors, `1,260` comparisons across Prague and Osaka, `0` unexplained disagreements and `68` EIP-8538 test vectors. |
+| [`glaux-eth/pq-compact-module`](https://github.com/glaux-eth/pq-compact-module) | Falcon-512 daily spending for `MODE_PQ` accounts with `CompactModuleV2`, `CompactKeyRegistry` and SHAKE/Keccak verifiers | Experimental, unaudited, off by default and separate from the frozen core. |
 
 ## Testnet candidate deployments (`canonical: false`)
 
-The `v0.4.0` candidate broadcast (`2026-12-10`) deploys six deterministic `CREATE2` contracts (`F`, `V`, `C`, `R`, `I`, `Entry`) with identical addresses and runtime code hashes on **Arbitrum Sepolia** (`421614`), **Base Sepolia** (`84532`), and **Ethereum Sepolia** (`11155111`). `P256Verifier` (`F`, `0xA8Aa7d6525aB427D1A4a51cE2a4b2ad7D97d6EF3`) and `GlauxSlhVerifier` (`V`, `0x8E54Ce06A80620061bf0c54251F5F888b800CAf9`) are unchanged through `v0.8.0`; the remaining frozen `v0.6.0` (`d7dfcb46`)–`v0.8.0` (`16bd087e`) candidate contracts are pinned in `codehash.lock` and `deploy/glaux-k1-testnet-candidate.json` for local verification and audit intake and have not yet been broadcast.
+The 2026-12-10 **`v0.4.0`** broadcast completed the deployment of six `CREATE2` contracts (`F`, `V`, `C`, `R`, `I`, `Entry`) with matching addresses and runtime code hashes on **Arbitrum Sepolia** (`421614`), **Base Sepolia** (`84532`) and **Ethereum Sepolia** (`11155111`).
+
+The [2026-12-14 probes](https://github.com/glaux-eth/glaux/blob/main/docs/pq-aa-matrix.md) checked both verifiers on all three networks. Their runtime bytecode remains unchanged through `v0.9.0`.
+
+- `P256Verifier` (`F`) at `0xA8Aa7d6525aB427D1A4a51cE2a4b2ad7D97d6EF3`
+- `GlauxSlhVerifier` (`V`) at `0x8E54Ce06A80620061bf0c54251F5F888b800CAf9`
+
+The remaining `v0.6.0` core contracts are unbroadcast. The candidate manifest covers only the six shared contracts. `codehash.lock` also pins the optional contracts.
 
 ## Background and contact
 
