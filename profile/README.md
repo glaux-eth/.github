@@ -8,9 +8,9 @@
 
 # Glaux
 
-**A personal Ethereum smart account designed for real-world self-custody: no master seed phrase, no wallet-provider lock-in, one address across EVM chains, and built to evolve over decades—including post-quantum birth and migration.**
+**Personal Ethereum smart accounts, standalone FIPS 205 `SLH-DSA` verifiers, and transparent post-quantum STARK aggregation—running on today's EVM with no hard fork required.**
 
-> **Unaudited pre-release (`canonical: false`).** Release `v0.9.0` and all listed deployments and packages are experimental candidates for local test-bench and testnet evaluation only. Do not use them for real funds.
+> **Status.** Glaux `v0.9.0` and all listed deployments and packages are reference candidates for testing (`canonical: false`). External security audit and network qualification are pending; do not use them to hold real funds. See [`SECURITY.md`](../SECURITY.md) for disclosure.
 
 ## Why Glaux exists
 
@@ -31,21 +31,22 @@ Glaux embraces convenience without ever surrendering your way out. Every account
 
 - **Your backup becomes public data, not a secret.** Lose a device, and any two surviving keys replace it at the same address. Off-device backup reduces to your account address or creation record (`BirthSegment`), and any compatible client can rebuild published state from chain logs and calldata without the original app or a project server. Verify addresses and creation proofs offline with `verify_address.py --proofs all` or `@glaux-eth/sdk` (`verifyAddressClaim`).
 - **One account, every personal setup.** Mix phone secure elements, synced passkeys, roaming FIDO2 security keys (such as YubiKeys), and hardware or software wallets freely—from effortless daily mobile access (`A+B`) paired with an offline exit pair (`C+D`), to a zero-seed vault on 4 offline security keys, to a cypherpunk multi-seed hardware setup, to a native `100% PQ-only` vault (`n = 0`). *(If one unlocked phone or sync account can trigger both `A` and `B`, they form a single compromise domain; pair with `GlauxClassicalPolicyModule` for daily spending limits, delays, and emergency freeze.)*
-- **One address across networks and 1-tx untouched-chain recovery.** Sign key changes once without a chain ID; on an untouched network holding funds, `GlauxEntry` + `updateAndSpend` deploy the clone, replay ordered rotations, and spend with your current keys in a single atomic transaction without retired keys.
-- **Built to last: opt-in modularity, post-quantum readiness, and core upgrades.** ERC-7579 and spending policies are **off by default**, protected by an 8-slot core return guard, an `O(1)` kill-switch independent of `onUninstall`, and EIP-7702 (`0xef0100`) target rejection. Two current `SLH-DSA-SHA2-128s` reserve keys (`m >= 2`) can permanently retire classical curves (`MIGRA`) or authorize a code-hash-pinned core upgrade (`SEL_UPGRADE`) at the same address.
+- **One address across networks and atomic untouched-chain recovery.** Sign key changes once without a chain ID; on an untouched network holding funds, `GlauxEntry` + `updateAndSpend` deploy the clone, replay ordered rotations, and spend with your current keys atomically when the trail fits the chain's transaction gas limit (longer histories can be chunked).
+- **Works on today's EVM and built to last over decades.** Every core path runs on unmodified Ethereum L1 and EVM L2s today (`ecrecover`, `SHA-256`, `0x100` P-256 with pinned software fallback). ERC-7579 and spending policies are **off by default**, protected by an 8-slot core return guard, an `O(1)` kill-switch independent of `onUninstall`, and EIP-7702 (`0xef0100`) target rejection. Two current `SLH-DSA-SHA2-128s` reserve keys (`m >= 2`) can permanently retire classical curves (`MIGRA`) or authorize a code-hash-pinned core upgrade (`SEL_UPGRADE`) at the same address.
 
-## Release `v0.9.0`
+## Current stack (`v0.9.0` + post-`v0.9.0` STARK work)
 
-Release [`v0.9.0`](https://github.com/glaux-eth/glaux/releases/tag/v0.9.0) keeps the six `v0.6.0` core contracts frozen and expands the [opt-in `src/modules/` suite](https://github.com/glaux-eth/glaux#opt-in-contracts-in-v090) (all unaudited and off by default): pre-`MIGRA` anti-theft policies (`GlauxClassicalPolicyModule`), hardened `MODE_PQ` daily and policy modules, L1→L2 Merkle-Patricia keystore proofs, `IPostQuantumAccount` introspection, and experimental STARK/FRI batch validation. `TransparentFriBatchVerifier` checks polynomial proximity and boundary openings only (anyone can prove an arbitrary header; it cannot authenticate `SLH-DSA` signatures and no STARK verifier, proof program, or parameter set is qualified). Network qualification, formal QROM analysis, and an external audit remain open.
+Release [`v0.9.0`](https://github.com/glaux-eth/glaux/releases/tag/v0.9.0) keeps the six `v0.6.0` core contracts frozen and expands the [opt-in `src/modules/` suite](https://github.com/glaux-eth/glaux#opt-in-contracts) (off by default): pre-`MIGRA` anti-theft policies (`GlauxClassicalPolicyModule`), hardened `MODE_PQ` daily and policy modules, L1→L2 Merkle-Patricia keystore proofs, `IPostQuantumAccount` introspection (`ERC-8549` draft), and transparent STARK/FRI batch validation. Since `v0.9.0`, `main` also includes [`Poseidon2DeepFriBatchVerifier`](https://github.com/glaux-eth/glaux/blob/main/docs/poseidon2-deep-fri.md) (`11,225 B` Prague=Osaka runtime, `1.02–1.73M` direct verify gas, zero pairings; proves a Poseidon2 preimage today while the standalone Rust signature-batch AIR prover is built in `glaux-eth/pq-stark-prover`).
 
 ## Repositories
 
 | Repository | Scope | Current status |
 | --- | --- | --- |
-| [`glaux-eth/glaux`](https://github.com/glaux-eth/glaux) | Smart account core, opt-in `src/modules/` suite, Python verification/recovery/STARK tools, and [`@glaux-eth/sdk`](https://www.npmjs.com/package/@glaux-eth/sdk) | [`v0.9.0`](https://github.com/glaux-eth/glaux/releases/tag/v0.9.0) unaudited pre-release (local test bench only): 6 frozen `v0.6.0` core contracts, `28` contracts pinned in `codehash.lock` (`canonical: false`, Prague=Osaka), `854/854` (100%) LCOV branch coverage across `22` `src/` files, `31/31` strict Osaka `GlauxSize`, `1,043` SDK tests across `70` suites (`0.9.0` in repo; [`0.1.0-alpha.0`](https://www.npmjs.com/package/@glaux-eth/sdk) published to npm) |
-| [`glaux-eth/slh-dsa-verifier`](https://github.com/glaux-eth/slh-dsa-verifier) | Standalone, zero-dependency Solidity verifier for Pure `SLH-DSA-SHA2-128s` (`2,058 B`, `127` SLOC, zero storage) | Unaudited `v0.1.0`; byte-identical to `glaux` `v0.4.0`–`v0.9.0` |
-| [`glaux-eth/fips205-evm-bench`](https://github.com/glaux-eth/fips205-evm-bench) | Reproducible conformance and gas benchmark kit for `GlauxPure`, Circle Arc `ArcIPQ`, and `Draft8538Raw` | `140` vectors, `1,260` comparisons across Prague and Osaka, `0` unexplained disagreements, `68` EIP-8538 vectors |
-| [`glaux-eth/pq-compact-module`](https://github.com/glaux-eth/pq-compact-module) | Experimental Falcon-512 daily spending for `MODE_PQ` accounts (`CompactModuleV2`, `CompactKeyRegistry`, SHAKE/Keccak verifiers) | Experimental, unaudited, off by default, separate from the frozen core |
+| [`glaux-eth/glaux`](https://github.com/glaux-eth/glaux) | Smart account core, opt-in `src/modules/` suite, Python verification/recovery/STARK tools, and [`@glaux-eth/sdk`](https://www.npmjs.com/package/@glaux-eth/sdk) | [`v0.9.0`](https://github.com/glaux-eth/glaux/releases/tag/v0.9.0) release + `Poseidon2DeepFriBatchVerifier` on `main`: 6 frozen `v0.6.0` core contracts, `29` contracts pinned in `codehash.lock` (`canonical: false`, Prague=Osaka), `100%` LCOV branch coverage (`854/854` at `v0.9.0`, `878/878` on `main`), `32/32` strict Osaka `GlauxSize`, `1,051` SDK tests |
+| [`glaux-eth/slh-dsa-verifier`](https://github.com/glaux-eth/slh-dsa-verifier) | Standalone, zero-dependency Solidity verifier for Pure `SLH-DSA-SHA2-128s` (`2,058 B` runtime, zero storage, `SHA-256` precompile only) | `v0.1.0`; byte-identical to `glaux` `v0.4.0`–`v0.9.0`, tested against NIST ACVP vectors |
+| [`glaux-eth/fips205-evm-bench`](https://github.com/glaux-eth/fips205-evm-bench) | Reproducible conformance and gas benchmark kit for `GlauxPure`, Circle Arc `ArcIPQ`, `Draft8538Raw`, and optional external implementations (`E0Compact`) | `140` vectors, `1,260` comparisons across Prague and Osaka, `0` unexplained disagreements, `68` EIP-8538 vectors |
+| [`glaux-eth/pq-stark-prover`](https://github.com/glaux-eth/pq-stark-prover) | Zero-dependency Rust workspace for transparent hash-based post-quantum STARK signature-batch proving (`Goldilocks`, `Poseidon2-8`, `P2SPX-C-GL8-128s`, ERC-4337 `StarkBatchAggregator` bridge) | Active development: PR 1 merged (`17/17` offline tests, `2/2` `Plonky3@4faefa94` KATs, `11/11` aggregator golden vectors, `2,042` permutations/verify); AIR prover and EVM verifier next |
+| [`glaux-eth/pq-compact-module`](https://github.com/glaux-eth/pq-compact-module) | Experimental Falcon-512 daily spending for `MODE_PQ` accounts (`CompactModuleV2`, `CompactKeyRegistry`, SHAKE/Keccak verifiers) | Frozen benchmark reference, off by default, separate from the core |
 
 ## Testnet candidate deployments (`canonical: false`)
 
@@ -60,5 +61,9 @@ The remaining `v0.6.0` core contracts are unbroadcast. The candidate manifest co
 
 - Technical writeup: [A standalone SLH-DSA verifier and a dormant post-quantum reserve for Ethereum accounts](https://ethresear.ch/t/a-standalone-slh-dsa-verifier-and-a-dormant-post-quantum-reserve-for-ethereum-accounts/26347) (`ethresear.ch`)
 - Community discussion: [Dormant SLH-DSA reserve, MIGRA, live 3-Sepolia candidate, and ERC-4337/ERC-7562 limits in glaux v0.4.0](https://ethereum-magicians.org/t/dormant-slh-dsa-reserve-migra-live-3-sepolia-candidate-and-erc-4337-erc-7562-limits-in-glaux-v0-4-0/30722) (Ethereum Magicians)
-- Discussions: [glaux-eth Discussions](https://github.com/glaux-eth/.github/discussions)
+- Discussions: [glaux-eth Discussions](https://github.com/orgs/glaux-eth/discussions)
 - Security disclosures: report privately via the repository's GitHub Security Advisories or email `glaux-eth@protonmail.com`
+
+---
+
+Created and maintained by Samuele Martinalli ([@bernalli](https://github.com/bernalli)).
