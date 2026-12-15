@@ -8,7 +8,7 @@
 
 # Glaux
 
-**Personal Ethereum smart accounts, standalone FIPS 205 `SLH-DSA` verifiers, and transparent post-quantum STARK aggregation—running on today's EVM with no hard fork required.**
+**Personal Ethereum smart accounts, standalone FIPS 205 `SLH-DSA` verifiers, and transparent post-quantum STARK aggregation—built for today's & tomorrow's EVM, running today with no hard fork required.**
 
 > **Status.** Glaux `v0.10.0` and all listed deployments and packages are reference candidates for testing (`canonical: false`). External security audit and network qualification are pending; do not use them to hold real funds. See [`SECURITY.md`](https://github.com/glaux-eth/.github/blob/main/SECURITY.md) for disclosure.
 >
