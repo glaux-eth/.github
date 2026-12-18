@@ -6,7 +6,7 @@
   </picture>
 </p>
 
-# Delegate convenience. Depend on no one.
+<h3 align="center">Delegate convenience. Depend on no one.</h3>
 
 **Glaux is a personal Ethereum smart account built to outlast the wallet apps, cloud passkeys, vendors, bundlers, and opt-in ERC-7579 modules you use—with a surviving key quorum, native-gas transactions, and a pre-provisioned post-quantum reserve at the same address, on today’s EVM.**
 
