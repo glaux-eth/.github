@@ -6,10 +6,9 @@
   </picture>
 </p>
 
-# Change your keys. Keep your Ethereum address.
+# Delegate convenience. Depend on no one.
 
-**Glaux is a smart account built to outlast your phone, wallet app, provider and bundler.**
-Revoke lost keys, unplug hostile modules and prepare for quantum computers on today’s EVM. No hard fork required.
+**Glaux is a personal Ethereum smart account built to outlast the wallet apps, cloud passkeys, vendors, bundlers, and opt-in ERC-7579 modules you use—with a surviving key quorum, native-gas transactions, and a pre-provisioned post-quantum reserve at the same address, on today’s EVM.**
 
 - **[No seed phrase, no single key, no MPC, no admin](#who-controls-the-account).** The EVM verifies any 2 of 3 or 4 equal keys on-chain.
 - **[Recover in one transaction](#recovery-on-a-new-network).** Sign changes once. Replay public history and spend on any compatible chain, even a new L2.
@@ -68,7 +67,7 @@ Only your post-quantum keys can approve a core upgrade. Two must sign the exact 
 
 ## Recovery on a new network
 
-With your current keys and public chain data, you need **`0 B` of private backup** for published changes. Recovery requires no vendor server and no seven-day wait.
+With your current keys and public chain data, you need **`0 B` of private backup** for published changes. Recovery on a new network runs through `GlauxEntry` as a standard native-gas Ethereum transaction—no vendor server, no ERC-4337 bundler, and no seven-day wait.
 Old keys remain valid on each network until it receives the change.
 
 1. **Rebuild the history.** Start with your address or creation record (`BirthSegment`). A compatible client can rebuild published changes from public logs and transaction data. Keep the creation proofs and any unpublished signed changes. If a node has dropped the history, use another source or a saved copy.
