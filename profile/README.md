@@ -6,30 +6,37 @@
   </picture>
 </p>
 
-# Recover the same Ethereum account across chains
+# Change your keys. Keep your Ethereum address.
 
-**Glaux is a personal Ethereum smart account you can recover across chains without your old private keys or a vendor cosigner.**
-Sign each key change once. On a compatible network where you’ve never used the account, replay the signed history and spend with your current keys at the same address.
-Old keys remain valid on each network until it receives the change.
+**Glaux is a smart account built to outlast your phone, wallet app, provider and bundler.**
+Revoke lost keys, unplug hostile modules and prepare for quantum computers on today’s EVM. No hard fork required.
 
-> **Unaudited. Do not use real funds.** The account deployments are testnet candidates. The Mainnet batch was a verification experiment. [Security policy](https://github.com/glaux-eth/.github/blob/main/SECURITY.md)
+- **[No seed phrase, no single key, no MPC, no admin](#who-controls-the-account).** The EVM verifies any 2 of 3 or 4 equal keys on-chain.
+- **[Recover in one transaction](#recovery-on-a-new-network).** Sign changes once. Replay public history and spend on any compatible chain, even a new L2.
+- **[Stateless post-quantum reserve](#post-quantum-keys).** Build it into your address at no extra daily gas cost, or start fully post-quantum.
+- **[Firewalled modules](#module-controls).** Off by default, checked on every call and removable even when broken.
+- **[Open-source post-quantum stack](#repositories).** One Ethereum Mainnet transaction verified **128 FIPS 205 signatures at `38,277 gas/sig`**.
+
+> **Unaudited · testnets only · do not use real funds.** [Security policy](https://github.com/glaux-eth/.github/blob/main/SECURITY.md)
 
 ## Repositories
 
 | Project | What it does | Evidence |
 | --- | --- | --- |
 | [Glaux](https://github.com/glaux-eth/glaux) [`v0.12.0`](https://github.com/glaux-eth/glaux/releases/tag/v0.12.0) | Personal smart accounts and a [TypeScript SDK](https://github.com/glaux-eth/glaux/tree/v0.12.0/sdk) | Six core contracts at the same addresses on [4 Sepolia testnets](#testnet-deployments) |
-| [slh-dsa-verifier](https://github.com/glaux-eth/slh-dsa-verifier) [`v0.1.0`](https://github.com/glaux-eth/slh-dsa-verifier/tree/v0.1.0) | Standalone Solidity verifier for Pure FIPS 205 `SLH-DSA-SHA2-128s` | [**2,058 B** runtime](https://github.com/glaux-eth/slh-dsa-verifier/blob/v0.1.0/AUDIT_SCOPE.md), zero storage slots, SHA-256 precompile only |
+| [slh-dsa-verifier](https://github.com/glaux-eth/slh-dsa-verifier) [`v0.1.0`](https://github.com/glaux-eth/slh-dsa-verifier/tree/v0.1.0) | Standalone Pure FIPS 205 Solidity verifier for `SLH-DSA-SHA2-128s` | [**2,058 B** runtime, 127 SLOC](https://github.com/glaux-eth/slh-dsa-verifier/blob/v0.1.0/AUDIT_SCOPE.md), 0 storage slots, SHA-256 precompile only |
 | [pq-stark-prover](https://github.com/glaux-eth/pq-stark-prover) [`v0.4.0`](https://github.com/glaux-eth/pq-stark-prover/releases/tag/v0.4.0) | Rust STARK prover and Solidity batch verifier | [**38,277 gas/sig**](https://github.com/glaux-eth/pq-stark-prover/blob/v0.4.0/docs/evidence-v3.md#ethereum-mainnet-demonstration) for 128 SLH-DSA signatures in one Ethereum Mainnet transaction |
 | [fips205-evm-bench](https://github.com/glaux-eth/fips205-evm-bench) | FIPS 205 conformance and EVM gas benchmarks | [Python and Solidity agree](https://github.com/glaux-eth/fips205-evm-bench/blob/main/reports/reproduction.md) on 180 vector entries covering 173 distinct inputs |
 
-**[Zero-DKG STARK Quorum](https://github.com/glaux-eth/pq-stark-prover/tree/v0.4.0/quorum)** proves that independent SLH-DSA approvals meet a count or weight threshold without distributed key generation.
-The model puts the transaction gas break-even against direct verification at **`t* = 5` signers** ([ethresear.ch #26464](https://ethresear.ch/t/zero-dkg-hash-only-post-quantum-threshold-quorums-on-todays-evm-4-69m-gas-t-5-break-even/26464)).
+**[Zero-DKG STARK Quorum](https://github.com/glaux-eth/pq-stark-prover/tree/v0.4.0/quorum)** proves that enough people approved an action by count or voting weight. Each signer creates their own key. One proof covers up to 128 signers.
+The [gas model](https://ethresear.ch/t/zero-dkg-hash-only-post-quantum-threshold-quorums-on-todays-evm-4-69m-gas-t-5-break-even/26464) puts the cost below direct verification from **5 signers** onward.
 The proposed [`IQuorumVerifier`](https://github.com/glaux-eth/pq-stark-prover/blob/v0.4.0/quorum/examples/IQuorumVerifier.sol) has ERC-165 interface ID `0xcf61b5e4` ([Ethereum Magicians #30833](https://ethereum-magicians.org/t/proposal-for-a-threshold-quorum-verifier-interface-iquorumverifier/30833)).
 
 [Recovery walkthrough](https://github.com/glaux-eth/glaux/blob/v0.12.0/docs/recovery-walkthrough.md) · [2-of-4 key loss simulator](https://github.com/glaux-eth/glaux/tree/v0.12.0/docs/survival-simulator) · [Device compatibility checks](https://github.com/glaux-eth/glaux/tree/v0.12.0/docs/device-probe)
 
 ## Who controls the account?
+
+Mix keys from your phone’s secure element, passkeys, compatible YubiKeys and hardware wallets. Each key gets one vote.
 
 | [Account design](https://github.com/glaux-eth/glaux/blob/v0.12.0/docs/comparison.md) | Authorization | Glaux |
 | --- | --- | --- |
@@ -40,19 +47,36 @@ The proposed [`IQuorumVerifier`](https://github.com/glaux-eth/pq-stark-prover/bl
 
 **Keep signing keys independent.** If one unlocked phone or sync account controls two classical keys, it can spend through the core. In a 2-of-4 setup, two offline keys cover loss of the phone. They cannot stop someone who controls both daily keys.
 
-**Daily spending limits are opt-in.** Experimental modules are off by default. Each policy applies only to calls routed through its module.
+### Module controls
+
+Experimental ERC-7579 modules are off by default. On every module call, Glaux checks the code hash and guards all 8 core storage slots.
+It blocks EIP-7702 delegation targets (`0xef0100`). You can disconnect a module in `O(1)` without calling its `onUninstall` code.
+
+**Daily spending limits are opt-in.** Each policy applies only to calls routed through its module.
 Before migration, `GlauxClassicalPolicyModule` supports rolling 24-hour caps, delays and a guardian freeze. Two current classical keys can still spend directly through the core during a freeze.
 In post-quantum mode, `GlauxPqDailyModule` limits individual operations and caps tokens and fees per period.
 
-**Post-quantum migration.** If configured, two current SLH-DSA reserve keys can permanently retire classical signing on each network where the migration lands.
-They can also authorize a core replacement pinned to a specific code hash at the same address. One classical key and one reserve key cannot satisfy either threshold.
+### Post-quantum keys
+
+In hybrid mode, bind at least two FIPS 205 `SLH-DSA` keys to your address at creation. Classical keys can never change or remove that reserve.
+Daily spending uses classical signatures. You pay no gas for post-quantum verification on those payments.
+SLH-DSA is stateless. Losing track of past signatures can’t lock you out.
+
+Two reserve keys can permanently retire classical signing. Make the switch on each chain while your classical keys are still safe.
+You can also start **100% PQ-only** (`n = 0`) from block 0.
+Only your post-quantum keys can approve a core upgrade. Two must sign the exact code hash. A classical key can’t supply either vote.
 
 ## Recovery on a new network
 
-1. **Rebuild the history.** A compatible client can reconstruct published changes from the account address or creation record (`BirthSegment`) and historical logs and calldata. Keep the creation proofs and any unpublished signed changes. If a node has pruned the history, you’ll need another source or a saved copy.
-2. **Replay the changes.** `GlauxEntry` can deploy the account and call `updateAndSpend` to apply the signed rotations and spend with the current keys. One transaction can handle up to 255 classical updates if they fit the network’s gas limit. Split longer histories across transactions.
+With your current keys and public chain data, you need **`0 B` of private backup** for published changes. Recovery requires no vendor server and no seven-day wait.
+Old keys remain valid on each network until it receives the change.
+
+1. **Rebuild the history.** Start with your address or creation record (`BirthSegment`). A compatible client can rebuild published changes from public logs and transaction data. Keep the creation proofs and any unpublished signed changes. If a node has dropped the history, use another source or a saved copy.
+2. **Replay the changes.** `GlauxEntry` can deploy the account and call `updateAndSpend`. This applies the signed changes in order and lets you spend with your current keys. One transaction can handle up to 255 classical updates if they fit the network’s gas limit. Split longer histories across transactions.
 
 ## What the STARK results measure
+
+The batch verifier uses a hash-only STARK with no pairings or trusted setup. The Rust workspace has zero `crates.io` dependencies.
 
 - **[Mainnet transaction and verification steps](https://github.com/glaux-eth/pq-stark-prover/blob/v0.4.0/README.md#verify-mainnet-in-10-seconds).** One key signed 128 distinct synthetic operation hashes. The transaction used 4,899,342 gas including calldata. Dividing by 128 and rounding up gives the per-signature figure above. This figure excludes off-chain proving costs. The classical soundness bound for the [`v0.3.1` core](https://github.com/glaux-eth/pq-stark-prover/releases/tag/v0.3.1) gives no end-to-end quantum security guarantee.
 - **Quorum model.** The estimated transaction cost for two approvals is 4,692,557 gas. The five-signer comparison uses a worst case of 4,725,381 gas for a proof with room for 16 approvals. Calldata breaks even at 13 signers. The coordinator sees who signed, and the prototype’s administrator can change the roster and threshold without a quorum proof.
