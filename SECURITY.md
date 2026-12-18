@@ -1,7 +1,27 @@
-# Security Policy
+# Security policy
 
-Report vulnerabilities privately through GitHub Security Advisories on the affected repository under `github.com/glaux-eth` or email `glaux-eth@protonmail.com`.
+All releases, prototypes and deployments are **unaudited**. Use test keys only. **Do not use real funds.**
 
-Include the affected repository, commit or release tag, observed behavior, and steps to reproduce it. Please coordinate public disclosure with the maintainers.
+## Report a vulnerability
 
-All `glaux-eth` releases and testnet deployments are currently unaudited (`canonical: false`). Do not use them for real funds.
+Email `glaux-eth@protonmail.com` or use **Report a vulnerability** in the affected repository’s Security tab when available.
+Include the repository, commit or release tag, observed impact and steps to reproduce with synthetic inputs. For a deployed contract, include the chain ID and contract address.
+Keep the details private while coordinating disclosure with the maintainer.
+
+## Frozen core
+
+A freeze identifies the code set aside for review. Independent security audits remain pending.
+
+| Repository | Frozen scope |
+| --- | --- |
+| `glaux` | The six `v0.6.0` contracts shipped with `v0.12.0` are `GlauxAccount`, `GlauxCold`, `GlauxChecks`, `GlauxEntry`, `GlauxSlhVerifier` and `P256Verifier`. The four Sepolia deployments are candidates (`canonical: false`). |
+| `slh-dsa-verifier` | The `v0.1.0` standalone verifier and its interface, `GlauxSlhVerifier.sol` and `ISlhDsaVerifier.sol`. |
+| `pq-stark-prover` | The Rust prover and Solidity verifier core at `v0.3.1`, including the v1 batch proof implementation. The core is unchanged in `v0.4.0`. |
+
+## Experimental code and integrations
+
+Please report issues in these components too. Each requires separate review.
+
+- **Glaux** ships opt-in contracts in `glaux/src/modules/` and `glaux/src/upgrades/`. Modules are off by default. Spending policies and freezes apply only to calls routed through the relevant module. The core keys retain their authority.
+- **SLH-DSA integrations** include the npm package, adapters and example contracts outside the frozen verifier scope.
+- **STARK research** includes `pq-stark-prover/quorum/`, `pq-stark-prover/fp4/` and `pq-stark-prover/lean-sphincs/`. The Ethereum Mainnet verifier and aggregator demonstrate batch verification only. Do not rely on them to authorize transfers or upgrades.
