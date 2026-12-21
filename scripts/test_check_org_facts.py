@@ -1,0 +1,100 @@
+import json
+import re
+import unittest
+
+from check_org_facts import ROOT, check
+
+
+class ProfileTests(unittest.TestCase):
+    def setUp(self):
+        self.facts = json.loads((ROOT / "org-facts.json").read_text(encoding="utf-8"))
+        self.readme = (ROOT / "profile/README.md").read_text(encoding="utf-8")
+
+    def assert_rejected(self, before, after):
+        changed = self.readme.replace(before, after, 1)
+        self.assertNotEqual(changed, self.readme, before)
+        self.assertTrue(list(check(changed, self.facts)), before)
+
+    def test_profile_matches(self):
+        self.assertEqual(list(check(self.readme, self.facts)), [])
+
+    def test_old_claims_even_if_current_figures_remain(self):
+        for claim in (
+            "v0.5.0", "5,490,276 gas", "**6 signers**",
+            "passed across all four Sepolia networks",
+            "ERC-4337 estimation passed on **all 4**\nSepolia networks",
+        ):
+            with self.subTest(claim=claim):
+                augmented = claim + "\n" + self.readme
+                self.assertTrue(list(check(augmented, self.facts)))
+
+    def test_each_tagged_github_url(self):
+        urls = re.findall(r"https://github\.com/glaux-eth/[^)]+/v\d+\.\d+\.\d+[^)]*", self.readme)
+        self.assertTrue(urls)
+        for url in urls:
+            with self.subTest(url=url):
+                self.assert_rejected(url, re.sub(r"/v\d+\.\d+\.\d+", "/v9.9.9", url))
+
+    def test_release_labels_and_pins(self):
+        for version in self.facts["releases"].values():
+            with self.subTest(version=version):
+                self.assert_rejected(f"[`{version}`]", "[`v9.9.9`]")
+        releases = self.facts["releases"]
+        core = self.facts["historical_versions"]["prover_core"]
+        self.assert_rejected(f"/tree/{releases['glaux']}/sdk", "/tree/main/sdk")
+        self.assert_rejected(f"/blob/{releases['pq-stark-prover']}/quorum", f"/blob/{core}/quorum")
+
+    def test_package_versions_and_tags(self):
+        for name, package in self.facts["npm"].items():
+            with self.subTest(name=name):
+                self.assert_rejected(f"{name}@{package['version']}", f"{name}@9.9.9")
+                self.assert_rejected(f"{name}/v/{package['version']}", f"{name}/v/9.9.9")
+                self.assert_rejected(f"({package['tag']})", "(next)")
+
+    def test_each_address_required(self):
+        for role, address in self.facts["addresses"].items():
+            with self.subTest(role=role):
+                self.assert_rejected(address, "0x" + "0" * 40)
+
+    def test_address_swap(self):
+        addresses = self.facts["addresses"]
+        first, second = addresses["F"], addresses["Entry"]
+        swapped = self.readme.replace(first, "TEMP").replace(second, first).replace("TEMP", second)
+        self.assertTrue(list(check(swapped, self.facts)))
+
+    def test_metrics_and_break_even(self):
+        metrics = self.facts["metrics"]
+        quorum = metrics["blinded_quorum"]
+        for value in (
+            f"{metrics['mainnet_gas_per_signature']:,}",
+            f"{metrics['verifier_runtime_bytes']:,}",
+            f"t* = {quorum['gas_break_even_signers']}",
+            f"{quorum['gas_break_even_signers']} signers",
+            f"{quorum['calldata_break_even_signers']} signers",
+            *(f"{v:,}" for key, v in quorum.items() if not key.endswith("_signers")),
+        ):
+            with self.subTest(value=value):
+                self.assert_rejected(value, "9" + value)
+
+    def test_estimates_and_verification_have_different_coverage(self):
+        for value in ("500,000", "Base Sepolia and OP", "AA13", "714,172", "passed on all four"):
+            with self.subTest(value=value):
+                self.assert_rejected(value, "unknown")
+
+    def test_facts_are_authoritative(self):
+        self.facts["metrics"]["blinded_quorum"]["worst_case_gas"] += 1
+        self.assertTrue(list(check(self.readme, self.facts)))
+
+    def test_consistent_prover_release_update(self):
+        releases = self.facts["releases"]
+        updated = self.readme.replace(releases["pq-stark-prover"], "v9.9.9")
+        releases["pq-stark-prover"] = "v9.9.9"
+        self.assertEqual(list(check(updated, self.facts)), [])
+
+    def test_warning_and_credit(self):
+        self.assert_rejected("Unaudited", "Audited")
+        self.assertTrue(list(check(self.readme + "extra line", self.facts)))
+
+
+if __name__ == "__main__":
+    unittest.main()

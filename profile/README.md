@@ -24,12 +24,14 @@
 | --- | --- | --- |
 | [Glaux](https://github.com/glaux-eth/glaux) [`v0.12.0`](https://github.com/glaux-eth/glaux/releases/tag/v0.12.0) | Personal smart accounts and a [TypeScript SDK](https://github.com/glaux-eth/glaux/tree/v0.12.0/sdk) | Six core contracts at the same addresses on [4 Sepolia testnets](#testnet-deployments) |
 | [slh-dsa-verifier](https://github.com/glaux-eth/slh-dsa-verifier) [`v0.1.0`](https://github.com/glaux-eth/slh-dsa-verifier/tree/v0.1.0) | Standalone Pure FIPS 205 Solidity verifier for `SLH-DSA-SHA2-128s` | [**2,058 B** runtime, 127 SLOC](https://github.com/glaux-eth/slh-dsa-verifier/blob/v0.1.0/AUDIT_SCOPE.md), 0 storage slots, SHA-256 precompile only |
-| [pq-stark-prover](https://github.com/glaux-eth/pq-stark-prover) [`v0.5.0`](https://github.com/glaux-eth/pq-stark-prover/releases/tag/v0.5.0) | Rust STARK prover and Solidity batch verifier | [**38,277 gas/sig**](https://github.com/glaux-eth/pq-stark-prover/blob/v0.5.0/docs/evidence-v3.md#ethereum-mainnet-demonstration) for 128 SLH-DSA signatures in one Ethereum Mainnet transaction |
+| [pq-stark-prover](https://github.com/glaux-eth/pq-stark-prover) [`v0.5.1`](https://github.com/glaux-eth/pq-stark-prover/releases/tag/v0.5.1) | Rust STARK prover and Solidity batch verifier | [**38,277 gas/sig**](https://github.com/glaux-eth/pq-stark-prover/blob/v0.5.1/docs/evidence-v3.md#ethereum-mainnet-demonstration) for 128 SLH-DSA signatures in one Ethereum Mainnet transaction |
 | [fips205-evm-bench](https://github.com/glaux-eth/fips205-evm-bench) | FIPS 205 conformance and EVM gas benchmarks | [Python and Solidity agree](https://github.com/glaux-eth/fips205-evm-bench/blob/main/reports/reproduction.md) on 180 vector entries covering 173 distinct inputs |
 
-**[Zero-DKG STARK Quorum](https://github.com/glaux-eth/pq-stark-prover/tree/v0.5.0/quorum)** proves that enough people approved an action by count or voting weight. Each signer creates their own key. One proof covers up to 128 signers.
-The [gas model](https://ethresear.ch/t/zero-dkg-hash-only-post-quantum-threshold-quorums-on-todays-evm-4-69m-gas-t-5-break-even/26464) puts the `v0.5.0` blinded proof below direct verification from **6 signers** onward.
-The proposed [`IQuorumVerifier`](https://github.com/glaux-eth/pq-stark-prover/blob/v0.5.0/quorum/examples/IQuorumVerifier.sol) has ERC-165 interface ID `0xcf61b5e4` ([ERC-8569 · Ethereum Magicians #30833](https://ethereum-magicians.org/t/erc-8569-threshold-quorum-verifiers/30833)).
+**npm** · [`@glaux-eth/sdk@0.12.0`](https://www.npmjs.com/package/@glaux-eth/sdk/v/0.12.0) (alpha) · [`@glaux-eth/slh-dsa-verifier@0.1.0`](https://www.npmjs.com/package/@glaux-eth/slh-dsa-verifier/v/0.1.0) (latest)
+
+**[Zero-DKG STARK Quorum](https://github.com/glaux-eth/pq-stark-prover/tree/v0.5.1/quorum)** proves that enough people approved an action by count or voting weight. Each signer creates their own key. One proof covers up to 128 signers.
+At the capacity-16 fixture size, the [`v0.5.1` gas model](https://github.com/glaux-eth/pq-stark-prover/blob/v0.5.1/quorum/docs/security-council-profiles.md#modeled-transactions) favors the blinded proof over direct SLH-DSA verification from **5 signers** (`t* = 5`).
+The proposed [`IQuorumVerifier`](https://github.com/glaux-eth/pq-stark-prover/blob/v0.5.1/quorum/examples/IQuorumVerifier.sol) has ERC-165 interface ID `0xcf61b5e4` ([ERC-8569 · Ethereum Magicians #30833](https://ethereum-magicians.org/t/erc-8569-threshold-quorum-verifiers/30833)).
 
 [Recovery walkthrough](https://github.com/glaux-eth/glaux/blob/v0.12.0/docs/recovery-walkthrough.md) · [2-of-4 key loss simulator](https://github.com/glaux-eth/glaux/tree/v0.12.0/docs/survival-simulator) · [Device compatibility checks](https://github.com/glaux-eth/glaux/tree/v0.12.0/docs/device-probe)
 
@@ -77,14 +79,24 @@ Old keys remain valid on each network until it receives the change.
 
 The batch verifier uses a hash-only STARK with no pairings or trusted setup. The Rust workspace has zero `crates.io` dependencies.
 
-- **[Mainnet transaction and verification steps](https://github.com/glaux-eth/pq-stark-prover/blob/v0.5.0/README.md#verify-mainnet-in-10-seconds).** One key signed 128 distinct synthetic operation hashes. The transaction used 4,899,342 gas including calldata. Dividing by 128 and rounding up gives the per-signature figure above. This figure excludes off-chain proving costs. The classical soundness bound for the [`v0.3.1` core](https://github.com/glaux-eth/pq-stark-prover/releases/tag/v0.3.1) gives no end-to-end quantum security guarantee.
-- **Quorum model (`v0.5.0` blinded profile).** For two approvals at capacity 16 (`103,993 B` wire proof, `104,504 B` signed transaction), the calculated fixture total is `5,474,744` gas and the all-nonzero worst case is `5,490,276` gas (`32.7%` of EIP-7825). Gas breaks even against direct `SLH-DSA-SHA2-128s` verification at **6 signers**, and wire calldata breaks even at **14 signers**. Roster and policy changes are authorized by STARK-proven `ROTATE_TAG` quorum proofs (no unilateral administrator). `glaux.quorum.stark.zk.v1` is an unaudited research candidate for public signer-subset anonymity; the coordinator still sees who signed.
+- **[Mainnet transaction and verification steps](https://github.com/glaux-eth/pq-stark-prover/blob/v0.5.1/README.md#verify-mainnet).** One key signed 128 distinct synthetic operation hashes. The transaction used 4,899,342 gas including calldata. Dividing by 128 and rounding up gives the per-signature figure above. This figure excludes off-chain proving costs. The classical soundness bound for the [`v0.3.1` core](https://github.com/glaux-eth/pq-stark-prover/releases/tag/v0.3.1) gives no end-to-end quantum security guarantee.
+- **Blinded quorum (`v0.5.1`).** For two approvals at capacity 16, the wire proof is `103,993 B` and the estimated signed transaction is `104,504 B`. Proof verification costs `3,110,749` gas, down `574,420` gas (`15.59%`). The full `execute()` call uses `3,224,648` gas including verification.
+- **Transaction costs.** The estimated fixture total is `4,900,324` gas. Pricing all calldata as nonzero with no refund gives a worst case of `4,915,856` gas (`29.3%` of the EIP-7825 cap of `16,777,216` gas). Holding proof size fixed, the model breaks even against direct `SLH-DSA-SHA2-128s` verification at **5 signers** for gas and **14 signers** for calldata. For a 9-of-12 council, direct verification costs **1.8031×** as much gas.
+
+Roster and policy changes require STARK-proven `ROTATE_TAG` quorum proofs. No administrator can make them alone. `glaux.quorum.stark.zk.v1` is an unaudited research candidate for public signer-subset anonymity. The coordinator still sees who signed.
 
 ## Testnet deployments
 
 The [Glaux candidate manifest](https://github.com/glaux-eth/glaux/blob/v0.12.0/deploy/glaux-k1-testnet-candidate.json) marks these deployments `canonical: false`.
 The six contracts frozen at `v0.6.0` passed [deployment, P-256 precompile and runtime code hash checks](https://github.com/glaux-eth/glaux/blob/v0.12.0/docs/multichain.md) on Ethereum Sepolia (`11155111`), Arbitrum Sepolia (`421614`), Base Sepolia (`84532`) and OP Sepolia (`11155420`).
-Live multi-chain recovery and atomic catch-up delivery passed across Ethereum Sepolia and a virgin Arbitrum Sepolia account ([Issue #46 proof bundle](https://github.com/glaux-eth/glaux/tree/main/docs/proofs/issue-46), [runbook](https://github.com/glaux-eth/glaux/blob/main/docs/recovery-proof-runbook.md)), and keyless `v0.6.0` ERC-4337 bundler gas estimation plus deployless `ERC-6492` verification passed across all four Sepolia networks ([Issue #47 probe bundle](https://github.com/glaux-eth/glaux/tree/main/docs/proofs/issue-47)). Full release qualification remains open for per-network cost comparisons, live `eth_sendUserOperation` broadcasts, and physical device tests.
+Live recovery and atomic catch-up passed on Ethereum Sepolia and a fresh Arbitrum Sepolia account ([Issue #46 proof bundle](https://github.com/glaux-eth/glaux/tree/main/docs/proofs/issue-46), [runbook](https://github.com/glaux-eth/glaux/blob/main/docs/recovery-proof-runbook.md)).
+
+**[Keyless `v0.6.0` probes (Issue #47)](https://github.com/glaux-eth/glaux/tree/main/docs/proofs/issue-47)**
+
+- **ERC-4337 bundler estimates** met the `500,000` verification gas limit only on Arbitrum Sepolia, Base Sepolia and OP Sepolia. On [Ethereum Sepolia](https://github.com/glaux-eth/glaux/blob/main/docs/proofs/issue-47/live-v060-11155111.json), Candide returned `AA13` and Pimlico estimated `714,172` verification gas.
+- **Deployless ERC-6492 verification** passed on all four Sepolia networks.
+
+Full release qualification remains open for per-network cost comparisons, live `eth_sendUserOperation` broadcasts, and physical device tests.
 
 | Role | Contract | Shared `CREATE2` address |
 | --- | --- | --- |
