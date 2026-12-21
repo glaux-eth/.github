@@ -84,7 +84,7 @@ The batch verifier uses a hash-only STARK with no pairings or trusted setup. The
 
 The [Glaux candidate manifest](https://github.com/glaux-eth/glaux/blob/v0.12.0/deploy/glaux-k1-testnet-candidate.json) marks these deployments `canonical: false`.
 The six contracts frozen at `v0.6.0` passed [deployment, P-256 precompile and runtime code hash checks](https://github.com/glaux-eth/glaux/blob/v0.12.0/docs/multichain.md) on Ethereum Sepolia (`11155111`), Arbitrum Sepolia (`421614`), Base Sepolia (`84532`) and OP Sepolia (`11155420`).
-Full release qualification remains open, including [recovery](https://github.com/glaux-eth/glaux/blob/v0.12.0/docs/recovery-proof-runbook.md), delivery, bundler and physical device tests.
+Live multi-chain recovery and atomic catch-up delivery passed across Ethereum Sepolia and a virgin Arbitrum Sepolia account ([Issue #46 proof bundle](https://github.com/glaux-eth/glaux/tree/main/docs/proofs/issue-46), [runbook](https://github.com/glaux-eth/glaux/blob/main/docs/recovery-proof-runbook.md)). Full release qualification remains open for per-network cost comparisons, live ERC-4337 bundlers, and physical device tests.
 
 | Role | Contract | Shared `CREATE2` address |
 | --- | --- | --- |
