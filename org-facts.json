@@ -1,0 +1,42 @@
+{
+  "releases": {
+    "glaux": "v0.12.0",
+    "slh-dsa-verifier": "v0.1.0",
+    "pq-stark-prover": "v0.5.1"
+  },
+  "historical_versions": {
+    "glaux_deployments": "v0.6.0",
+    "prover_core": "v0.3.1"
+  },
+  "npm": {
+    "@glaux-eth/sdk": {"version": "0.12.0", "tag": "alpha"},
+    "@glaux-eth/slh-dsa-verifier": {"version": "0.1.0", "tag": "latest"}
+  },
+  "addresses": {
+    "F": "0xA8Aa7d6525aB427D1A4a51cE2a4b2ad7D97d6EF3",
+    "V": "0x8E54Ce06A80620061bf0c54251F5F888b800CAf9",
+    "C": "0xD09dfd9DAEF8A1c6b89b54c759351913917D3a2d",
+    "R": "0x3b7A0Ba150d21F5081Ad382E325D26a9536882da",
+    "I": "0x91cc8B13A3860F6b35DDb2E6860825E833b0dC06",
+    "Entry": "0x1338667649bBfb818ee6d9F938CF34C3f722b79f"
+  },
+  "metrics": {
+    "mainnet_gas_per_signature": 38277,
+    "verifier_runtime_bytes": 2058,
+    "blinded_quorum": {
+      "wire_proof_bytes": 103993,
+      "signed_tx_bytes": 104504,
+      "verify_gas": 3110749,
+      "verify_gas_saved": 574420,
+      "verify_percent_saved": 15.59,
+      "execute_gas": 3224648,
+      "estimated_tx_gas": 4900324,
+      "worst_case_gas": 4915856,
+      "eip_7825_cap_gas": 16777216,
+      "cap_percent": 29.3,
+      "gas_break_even_signers": 5,
+      "calldata_break_even_signers": 14,
+      "council_9_of_12_gas_ratio": 1.8031
+    }
+  }
+}
