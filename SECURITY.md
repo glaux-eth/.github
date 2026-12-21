@@ -16,7 +16,7 @@ A freeze identifies the code set aside for review. Independent security audits r
 | --- | --- |
 | `glaux` | The six `v0.6.0` contracts shipped with `v0.12.0` are `GlauxAccount`, `GlauxCold`, `GlauxChecks`, `GlauxEntry`, `GlauxSlhVerifier` and `P256Verifier`. The four Sepolia deployments are candidates (`canonical: false`). |
 | `slh-dsa-verifier` | The `v0.1.0` standalone verifier and its interface, `GlauxSlhVerifier.sol` and `ISlhDsaVerifier.sol`. |
-| `pq-stark-prover` | The Rust prover and Solidity verifier core at `v0.3.1`, including the v1 batch proof implementation. The core is unchanged in `v0.4.0`. |
+| `pq-stark-prover` | The Rust prover and Solidity verifier core at `v0.3.1`, including the v1 batch proof implementation. The core is unchanged in `v0.4.0` and `v0.5.0`. |
 
 ## Experimental code and integrations
 
