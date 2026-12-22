@@ -16,12 +16,13 @@ CONTRACTS = {
     "I": "GlauxAccount",
     "Entry": "GlauxEntry",
 }
-# Only the live proof bundles and their runbook use the default branch.
+# Only the live proof bundles, their runbook, and post-release main benchmarks use the default branch.
 LIVE_DOCS = {
-    "tree/main/docs/proofs/issue-46",
-    "blob/main/docs/recovery-proof-runbook.md",
-    "tree/main/docs/proofs/issue-47",
-    "blob/main/docs/proofs/issue-47/live-v060-11155111.json",
+    ("glaux", "tree/main/docs/proofs/issue-46"),
+    ("glaux", "blob/main/docs/recovery-proof-runbook.md"),
+    ("glaux", "tree/main/docs/proofs/issue-47"),
+    ("glaux", "blob/main/docs/proofs/issue-47/live-v060-11155111.json"),
+    (PROVER, "blob/main/quorum/examples/safe-9of12/README.md#measured-safe-150-transaction"),
 }
 LINK = re.compile(r"\[([^\]]+)\]\(([^)]+)\)")
 VERSION = re.compile(r"\bv\d+\.\d+\.\d+\b")
@@ -32,8 +33,7 @@ def check_links(readme, facts):
     core = facts["historical_versions"]["prover_core"]
     for repo in ("glaux", "slh-dsa-verifier", PROVER):
         version = releases[repo]
-        kind = "tree" if repo == "slh-dsa-verifier" else "releases/tag"
-        link = f"[`{version}`]({GITHUB}{repo}/{kind}/{version})"
+        link = f"[`{version}`]({GITHUB}{repo}/releases/tag/{version})"
         if link not in readme:
             yield f"Expected release link {link}"
 
@@ -49,7 +49,7 @@ def check_links(readme, facts):
             if VERSION.search(path):
                 yield f"No release in org-facts.json for {url}"
             continue
-        if repo == "glaux" and path in LIVE_DOCS:
+        if (repo, path) in LIVE_DOCS:
             continue
         if f"[{label}]({url})" == core_link:
             continue
@@ -101,6 +101,7 @@ def check_claims(readme, facts):
     calldata = q["calldata_break_even_signers"]
     prover = facts["releases"][PROVER]
     deployment = facts["historical_versions"]["glaux_deployments"]
+    slh_core = facts["historical_versions"]["slh_verifier_core"]
 
     for pattern in (
         r"\bv0\.5\.0\b", r"\b5,?490,?276\b", r"\b6 signers\b",
@@ -113,21 +114,23 @@ def check_claims(readme, facts):
 
     for claim in (
         f"{prover} gas model", f"Blinded quorum ({prover})",
+        f"unchanged from {slh_core}",
         f"frozen at {deployment}", f"Keyless {deployment} probes",
         f"{metrics['verifier_runtime_bytes']:,} B runtime",
         f"{gas} signers (t* = {gas})",
-        f"{gas} signers for gas and {calldata} signers for calldata",
-        f"wire proof is {q['wire_proof_bytes']:,} B",
-        f"signed transaction is {q['signed_tx_bytes']:,} B",
-        f"verification costs {q['verify_gas']:,} gas",
-        f"down {q['verify_gas_saved']:,} gas ({q['verify_percent_saved']}%)",
-        f"execute() call uses {q['execute_gas']:,} gas",
-        f"fixture total is {q['estimated_tx_gas']:,} gas",
-        f"worst case of {q['worst_case_gas']:,} gas ({q['cap_percent']}% of the EIP-7825 cap of "
-        f"{q['eip_7825_cap_gas']:,} gas)",
-        f"{q['council_9_of_12_gas_ratio']}×",
-        "ERC-4337 bundler estimates met the 500,000 verification gas limit only on "
-        "Arbitrum Sepolia, Base Sepolia and OP Sepolia",
+        f"{gas} signers for gas (t* = {gas}) and {calldata} signers for calldata",
+        f"{q['worst_case_gas']:,} worst-case tx gas",
+        f"{q['cap_percent']}% of the EIP-7825 cap",
+        f"{q['council_9_of_12_gas_ratio']}× in the 2-approval model extrapolation",
+        (
+            f"{q['safe_9_of_12_gas_ratio']}× against the local 9-approval Safe 1.5.0 benchmark "
+            f"({q['safe_9_of_12_worst_case_gas']:,} worst-case gas)"
+        ),
+        "unanimity or dominant weights yield zero signer-subset anonymity",
+        (
+            "ERC-4337 bundler estimates met the 500,000 verification gas limit only on "
+            "Arbitrum Sepolia, Base Sepolia and OP Sepolia"
+        ),
         "On Ethereum Sepolia, Candide returned AA13 and Pimlico estimated 714,172 verification gas",
         "Deployless ERC-6492 verification passed on all four Sepolia networks",
         "Unaudited · testnets only · do not use real funds.",
@@ -138,6 +141,30 @@ def check_claims(readme, facts):
     rates = re.findall(r"[\d,]+ gas/sig\b", plain)
     if rates != [f"{metrics['mainnet_gas_per_signature']:,} gas/sig"] * 2:
         yield "Check the Mainnet gas/sig figure in the introduction and repository table"
+
+    runtimes = re.findall(r"[\d,]+ B runtime\b", plain)
+    if runtimes != [f"{metrics['verifier_runtime_bytes']:,} B runtime"] * 2:
+        yield "Check the verifier runtime size in the introduction and repository table"
+
+
+def check_security(security, facts):
+    plain = LINK.sub(r"\1", security).replace("`", "").replace("**", "")
+    plain = " ".join(plain.split())
+    releases = facts["releases"]
+    hist = facts["historical_versions"]
+
+    if re.search(r"\bv0\.5\.0\b", plain):
+        yield "Stale prover release v0.5.0 in SECURITY.md"
+
+    for expected in (
+        f"six {hist['glaux_deployments']} contracts shipped with {releases['glaux']}",
+        f"{hist['slh_verifier_core']} standalone verifier",
+        f"unchanged in {releases['slh-dsa-verifier']}",
+        f"core at {hist['prover_core']}",
+        f"unchanged in {releases[PROVER]}",
+    ):
+        if expected not in plain:
+            yield f"Missing or inconsistent claim in SECURITY.md: {expected}"
 
 
 def check(readme, facts):
@@ -156,15 +183,17 @@ def main():
     try:
         facts = json.loads((ROOT / "org-facts.json").read_text(encoding="utf-8"))
         readme = (ROOT / "profile/README.md").read_text(encoding="utf-8")
-        errors = list(check(readme, facts))
+        security = (ROOT / "SECURITY.md").read_text(encoding="utf-8")
+        errors = [f"profile/README.md: {err}" for err in check(readme, facts)]
+        errors.extend(f"SECURITY.md: {err}" for err in check_security(security, facts))
     except (OSError, ValueError, KeyError, TypeError) as exc:
         print(f"Cannot check organization facts: {exc}", file=sys.stderr)
         return 1
     for error in errors:
-        print(f"profile/README.md: {error}", file=sys.stderr)
+        print(error, file=sys.stderr)
     if errors:
         return 1
-    print("profile/README.md matches org-facts.json")
+    print("profile/README.md and SECURITY.md match org-facts.json")
     return 0
 
 

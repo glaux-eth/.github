@@ -2,13 +2,14 @@ import json
 import re
 import unittest
 
-from check_org_facts import ROOT, check
+from check_org_facts import ROOT, check, check_security
 
 
 class ProfileTests(unittest.TestCase):
     def setUp(self):
         self.facts = json.loads((ROOT / "org-facts.json").read_text(encoding="utf-8"))
         self.readme = (ROOT / "profile/README.md").read_text(encoding="utf-8")
+        self.security = (ROOT / "SECURITY.md").read_text(encoding="utf-8")
 
     def assert_rejected(self, before, after):
         changed = self.readme.replace(before, after, 1)
@@ -94,6 +95,16 @@ class ProfileTests(unittest.TestCase):
     def test_warning_and_credit(self):
         self.assert_rejected("Unaudited", "Audited")
         self.assertTrue(list(check(self.readme + "extra line", self.facts)))
+
+    def test_anonymity_boundary_required(self):
+        self.assert_rejected("unanimity or dominant weights", "some thresholds")
+
+    def test_security_policy_matches(self):
+        self.assertEqual(list(check_security(self.security, self.facts)), [])
+        stale = self.security.replace(self.facts["releases"]["pq-stark-prover"], "v0.5.0")
+        self.assertTrue(list(check_security(stale, self.facts)))
+        missing_slh = self.security.replace(self.facts["releases"]["slh-dsa-verifier"], "v9.9.9")
+        self.assertTrue(list(check_security(missing_slh, self.facts)))
 
 
 if __name__ == "__main__":

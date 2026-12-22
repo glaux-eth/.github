@@ -8,13 +8,11 @@
 
 <h3 align="center">Delegate convenience. Depend on no one.</h3>
 
-**Glaux is a personal Ethereum smart account built to outlast the wallet apps, cloud passkeys, vendors, bundlers, and opt-in ERC-7579 modules you use—with a surviving key quorum, native-gas transactions, and a pre-provisioned post-quantum reserve at the same address, on today’s EVM.**
+**Glaux** is a personal Ethereum smart account designed primarily for everyday smartphone use, yet open to any mix of keys across phones, passkeys, security keys and hardware wallets. It is built to outlast wallet apps, cloud passkeys, vendors, bundlers and opt-in ERC-7579 modules through a 2-of-3 or 2-of-4 on-chain key quorum, native-gas transactions and a pre-provisioned post-quantum reserve at the same address on today’s EVM.
 
-- **[No seed phrase, no single key, no MPC, no admin](#who-controls-the-account).** The EVM verifies any 2 of 3 or 4 equal keys on-chain.
-- **[Recover in one transaction](#recovery-on-a-new-network).** Sign changes once. Replay public history and spend on any compatible chain, even a new L2.
-- **[Stateless post-quantum reserve](#post-quantum-keys).** Build it into your address at no extra daily gas cost, or start fully post-quantum.
-- **[Firewalled modules](#module-controls).** Off by default, checked on every call and removable even when broken.
-- **[Open-source post-quantum stack](#repositories).** One Ethereum Mainnet transaction verified **128 FIPS 205 signatures at `38,277 gas/sig`**.
+- **[Standalone FIPS 205 Solidity verifier](#repositories).** `GlauxSlhVerifier` verifies `SLH-DSA-SHA2-128s` in **2,058 B** runtime bytecode (127 SLOC, 0 storage slots, SHA-256 precompile only).
+- **[Ethereum Mainnet STARK proof](#what-the-stark-results-measure).** One Mainnet transaction verified **128 FIPS 205 signatures at `38,277 gas/sig`** including calldata, using a hash-only STARK with zero `crates.io` dependencies.
+- **[Multi-testnet recovery (`#46`)](#testnet-deployments).** Live recovery and atomic catch-up passed across Ethereum Sepolia and a fresh Arbitrum Sepolia account with `0 B` of private backup for published updates.
 
 > **Unaudited · testnets only · do not use real funds.** [Security policy](https://github.com/glaux-eth/.github/blob/main/SECURITY.md)
 
@@ -22,12 +20,12 @@
 
 | Project | What it does | Evidence |
 | --- | --- | --- |
-| [Glaux](https://github.com/glaux-eth/glaux) [`v0.12.0`](https://github.com/glaux-eth/glaux/releases/tag/v0.12.0) | Personal smart accounts and a [TypeScript SDK](https://github.com/glaux-eth/glaux/tree/v0.12.0/sdk) | Six core contracts at the same addresses on [4 Sepolia testnets](#testnet-deployments) |
-| [slh-dsa-verifier](https://github.com/glaux-eth/slh-dsa-verifier) [`v0.1.0`](https://github.com/glaux-eth/slh-dsa-verifier/tree/v0.1.0) | Standalone Pure FIPS 205 Solidity verifier for `SLH-DSA-SHA2-128s` | [**2,058 B** runtime, 127 SLOC](https://github.com/glaux-eth/slh-dsa-verifier/blob/v0.1.0/AUDIT_SCOPE.md), 0 storage slots, SHA-256 precompile only |
-| [pq-stark-prover](https://github.com/glaux-eth/pq-stark-prover) [`v0.5.1`](https://github.com/glaux-eth/pq-stark-prover/releases/tag/v0.5.1) | Rust STARK prover and Solidity batch verifier | [**38,277 gas/sig**](https://github.com/glaux-eth/pq-stark-prover/blob/v0.5.1/docs/evidence-v3.md#ethereum-mainnet-demonstration) for 128 SLH-DSA signatures in one Ethereum Mainnet transaction |
+| [Glaux](https://github.com/glaux-eth/glaux) [`v0.12.0`](https://github.com/glaux-eth/glaux/releases/tag/v0.12.0) | Personal smart accounts (smartphone-first, open to any key mix) and a [TypeScript SDK](https://github.com/glaux-eth/glaux/tree/v0.12.0/sdk) | Six core contracts at the same addresses on [4 Sepolia testnets](#testnet-deployments) |
+| [slh-dsa-verifier](https://github.com/glaux-eth/slh-dsa-verifier) [`v0.2.0`](https://github.com/glaux-eth/slh-dsa-verifier/releases/tag/v0.2.0) | Standalone Pure FIPS 205 Solidity verifier for `SLH-DSA-SHA2-128s` and optional ERC-7913 adapter | [**2,058 B** runtime, 127 SLOC](https://github.com/glaux-eth/slh-dsa-verifier/blob/v0.2.0/AUDIT_SCOPE.md) (frozen `GlauxSlhVerifier.sol` unchanged from `v0.1.0`), 0 storage slots, SHA-256 precompile only |
+| [pq-stark-prover](https://github.com/glaux-eth/pq-stark-prover) [`v0.5.1`](https://github.com/glaux-eth/pq-stark-prover/releases/tag/v0.5.1) | Rust STARK prover and Solidity batch and quorum verifiers (preserving the frozen [`v0.3.1` core](https://github.com/glaux-eth/pq-stark-prover/releases/tag/v0.3.1)) | [**38,277 gas/sig**](https://github.com/glaux-eth/pq-stark-prover/blob/v0.5.1/docs/evidence-v3.md#ethereum-mainnet-demonstration) for 128 SLH-DSA signatures in one Ethereum Mainnet transaction |
 | [fips205-evm-bench](https://github.com/glaux-eth/fips205-evm-bench) | FIPS 205 conformance and EVM gas benchmarks | [Python and Solidity agree](https://github.com/glaux-eth/fips205-evm-bench/blob/main/reports/reproduction.md) on 180 vector entries covering 173 distinct inputs |
 
-**npm** · [`@glaux-eth/sdk@0.12.0`](https://www.npmjs.com/package/@glaux-eth/sdk/v/0.12.0) (alpha) · [`@glaux-eth/slh-dsa-verifier@0.1.0`](https://www.npmjs.com/package/@glaux-eth/slh-dsa-verifier/v/0.1.0) (latest)
+**npm** · [`@glaux-eth/sdk@0.12.0`](https://www.npmjs.com/package/@glaux-eth/sdk/v/0.12.0) (latest) · [`@glaux-eth/slh-dsa-verifier@0.2.0`](https://www.npmjs.com/package/@glaux-eth/slh-dsa-verifier/v/0.2.0) (latest)
 
 **[Zero-DKG STARK Quorum](https://github.com/glaux-eth/pq-stark-prover/tree/v0.5.1/quorum)** proves that enough people approved an action by count or voting weight. Each signer creates their own key. One proof covers up to 128 signers.
 At the capacity-16 fixture size, the [`v0.5.1` gas model](https://github.com/glaux-eth/pq-stark-prover/blob/v0.5.1/quorum/docs/security-council-profiles.md#modeled-transactions) favors the blinded proof over direct SLH-DSA verification from **5 signers** (`t* = 5`).
@@ -37,7 +35,7 @@ The proposed [`IQuorumVerifier`](https://github.com/glaux-eth/pq-stark-prover/bl
 
 ## Who controls the account?
 
-Mix keys from your phone’s secure element, passkeys, compatible YubiKeys and hardware wallets. Each key gets one vote.
+Glaux is designed primarily for everyday smartphone use while staying open to any mix of keys: device-bound phone keys, passkeys, FIDO2 security keys and hardware wallets. Each key gets one vote.
 
 | [Account design](https://github.com/glaux-eth/glaux/blob/v0.12.0/docs/comparison.md) | Authorization | Glaux |
 | --- | --- | --- |
@@ -77,13 +75,12 @@ Old keys remain valid on each network until it receives the change.
 
 ## What the STARK results measure
 
-The batch verifier uses a hash-only STARK with no pairings or trusted setup. The Rust workspace has zero `crates.io` dependencies.
+Both verifiers use a hash-only STARK with no pairings, no trusted setup and zero `crates.io` dependencies; full gas tables and reproduction steps live in the [`pq-stark-prover` README](https://github.com/glaux-eth/pq-stark-prover/blob/v0.5.1/README.md#zero-dkg-stark-quorum).
 
-- **[Mainnet transaction and verification steps](https://github.com/glaux-eth/pq-stark-prover/blob/v0.5.1/README.md#verify-mainnet).** One key signed 128 distinct synthetic operation hashes. The transaction used 4,899,342 gas including calldata. Dividing by 128 and rounding up gives the per-signature figure above. This figure excludes off-chain proving costs. The classical soundness bound for the [`v0.3.1` core](https://github.com/glaux-eth/pq-stark-prover/releases/tag/v0.3.1) gives no end-to-end quantum security guarantee.
-- **Blinded quorum (`v0.5.1`).** For two approvals at capacity 16, the wire proof is `103,993 B` and the estimated signed transaction is `104,504 B`. Proof verification costs `3,110,749` gas, down `574,420` gas (`15.59%`). The full `execute()` call uses `3,224,648` gas including verification.
-- **Transaction costs.** The estimated fixture total is `4,900,324` gas. Pricing all calldata as nonzero with no refund gives a worst case of `4,915,856` gas (`29.3%` of the EIP-7825 cap of `16,777,216` gas). Holding proof size fixed, the model breaks even against direct `SLH-DSA-SHA2-128s` verification at **5 signers** for gas and **14 signers** for calldata. For a 9-of-12 council, direct verification costs **1.8031×** as much gas.
+- **[Mainnet batch proof](https://github.com/glaux-eth/pq-stark-prover/blob/v0.5.1/README.md#verify-mainnet).** One key signed 128 distinct synthetic operation hashes (`4,899,342` gas including calldata, excluding off-chain proving). The classical soundness bound for the [`v0.3.1` core](https://github.com/glaux-eth/pq-stark-prover/releases/tag/v0.3.1) gives no end-to-end quantum security guarantee.
+- **Blinded quorum (`v0.5.1`).** At capacity 16 (2-approval fixture: `4,915,856` worst-case tx gas, `29.3%` of the EIP-7825 cap), the model breaks even against direct `SLH-DSA-SHA2-128s` verification at **5 signers** for gas (`t* = 5`) and **14 signers** for calldata. For `9-of-12`, raw verification costs **1.8031×** in the 2-approval model extrapolation and **1.65×** against the [local 9-approval Safe 1.5.0 benchmark](https://github.com/glaux-eth/pq-stark-prover/blob/main/quorum/examples/safe-9of12/README.md#measured-safe-150-transaction) (`5,364,514` worst-case gas).
 
-Roster and policy changes require STARK-proven `ROTATE_TAG` quorum proofs. No administrator can make them alone. `glaux.quorum.stark.zk.v1` is an unaudited research candidate for public signer-subset anonymity. The coordinator still sees who signed.
+Roster and policy changes require STARK-proven `ROTATE_TAG` quorum proofs with no administrator override. `glaux.quorum.stark.zk.v1` is an unaudited research candidate for public signer-subset anonymity: the coordinator still sees who signed, and policies with unanimity or dominant weights yield zero signer-subset anonymity.
 
 ## Testnet deployments
 
