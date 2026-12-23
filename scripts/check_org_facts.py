@@ -31,7 +31,7 @@ VERSION = re.compile(r"\bv\d+\.\d+\.\d+\b")
 def check_links(readme, facts):
     releases = facts["releases"]
     core = facts["historical_versions"]["prover_core"]
-    for repo in ("glaux", "slh-dsa-verifier", PROVER):
+    for repo in ("glaux", "slh-dsa-verifier", "leansphincs-verifier", PROVER):
         version = releases[repo]
         link = f"[`{version}`]({GITHUB}{repo}/releases/tag/{version})"
         if link not in readme:
@@ -104,7 +104,7 @@ def check_claims(readme, facts):
     slh_core = facts["historical_versions"]["slh_verifier_core"]
 
     for pattern in (
-        r"\bv0\.5\.0\b", r"\b5,?490,?276\b", r"\b6 signers\b",
+        r"\bv0\.5\.[01]\b", r"\b5,?490,?276\b", r"\b6 signers\b",
         r"passed across all (?:four|4) Sepolia",
         r"ERC-4337[^.]*\b(?:on|across) all (?:four|4) Sepolia",
     ):
@@ -113,10 +113,11 @@ def check_claims(readme, facts):
             yield f"Stale or misleading claim: {match[0]}"
 
     for claim in (
-        f"{prover} gas model", f"Blinded quorum ({prover})",
+        "cubic blinded gas model", f"Blinded quorum ({prover}, cubic baseline)",
         f"unchanged from {slh_core}",
         f"frozen at {deployment}", f"Keyless {deployment} probes",
         f"{metrics['verifier_runtime_bytes']:,} B runtime",
+        f"{metrics['leansphincs_runtime_bytes']:,} B runtime",
         f"{gas} signers (t* = {gas})",
         f"{gas} signers for gas (t* = {gas}) and {calldata} signers for calldata",
         f"{q['worst_case_gas']:,} worst-case tx gas",
@@ -143,8 +144,13 @@ def check_claims(readme, facts):
         yield "Check the Mainnet gas/sig figure in the introduction and repository table"
 
     runtimes = re.findall(r"[\d,]+ B runtime\b", plain)
-    if runtimes != [f"{metrics['verifier_runtime_bytes']:,} B runtime"] * 2:
-        yield "Check the verifier runtime size in the introduction and repository table"
+    expected_runtimes = [
+        f"{metrics['verifier_runtime_bytes']:,} B runtime",
+        f"{metrics['verifier_runtime_bytes']:,} B runtime",
+        f"{metrics['leansphincs_runtime_bytes']:,} B runtime",
+    ]
+    if runtimes != expected_runtimes:
+        yield "Check the verifier runtime sizes in the introduction and repository table"
 
 
 def check_security(security, facts):
@@ -153,15 +159,16 @@ def check_security(security, facts):
     releases = facts["releases"]
     hist = facts["historical_versions"]
 
-    if re.search(r"\bv0\.5\.0\b", plain):
-        yield "Stale prover release v0.5.0 in SECURITY.md"
+    stale = re.search(r"\bv0\.5\.[01]\b", plain)
+    if stale:
+        yield f"Stale prover release {stale[0]} in SECURITY.md"
 
     for expected in (
         f"six {hist['glaux_deployments']} contracts shipped with {releases['glaux']}",
         f"{hist['slh_verifier_core']} standalone verifier",
         f"unchanged in {releases['slh-dsa-verifier']}",
-        f"core at {hist['prover_core']}",
-        f"unchanged in {releases[PROVER]}",
+        f"core is tagged at {hist['prover_core']}",
+        f"Solidity verifier (contracts/src/) is unchanged in {releases[PROVER]}",
     ):
         if expected not in plain:
             yield f"Missing or inconsistent claim in SECURITY.md: {expected}"
