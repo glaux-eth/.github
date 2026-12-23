@@ -2,7 +2,8 @@
   "releases": {
     "glaux": "v0.12.0",
     "slh-dsa-verifier": "v0.2.0",
-    "pq-stark-prover": "v0.5.1"
+    "leansphincs-verifier": "v0.1.0",
+    "pq-stark-prover": "v0.6.0"
   },
   "historical_versions": {
     "glaux_deployments": "v0.6.0",
@@ -24,6 +25,7 @@
   "metrics": {
     "mainnet_gas_per_signature": 38277,
     "verifier_runtime_bytes": 2058,
+    "leansphincs_runtime_bytes": 5692,
     "blinded_quorum": {
       "worst_case_gas": 4915856,
       "cap_percent": 29.3,

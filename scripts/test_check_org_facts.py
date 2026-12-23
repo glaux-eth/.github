@@ -21,7 +21,7 @@ class ProfileTests(unittest.TestCase):
 
     def test_old_claims_even_if_current_figures_remain(self):
         for claim in (
-            "v0.5.0", "5,490,276 gas", "**6 signers**",
+            "v0.5.0", "v0.5.1", "5,490,276 gas", "**6 signers**",
             "passed across all four Sepolia networks",
             "ERC-4337 estimation passed on **all 4**\nSepolia networks",
         ):
@@ -69,6 +69,7 @@ class ProfileTests(unittest.TestCase):
         for value in (
             f"{metrics['mainnet_gas_per_signature']:,}",
             f"{metrics['verifier_runtime_bytes']:,}",
+            f"{metrics['leansphincs_runtime_bytes']:,}",
             f"t* = {quorum['gas_break_even_signers']}",
             f"{quorum['gas_break_even_signers']} signers",
             f"{quorum['calldata_break_even_signers']} signers",
@@ -88,7 +89,20 @@ class ProfileTests(unittest.TestCase):
 
     def test_consistent_prover_release_update(self):
         releases = self.facts["releases"]
-        updated = self.readme.replace(releases["pq-stark-prover"], "v9.9.9")
+        old = releases["pq-stark-prover"]
+        updated = re.sub(
+            rf"(pq-stark-prover/(?:releases/tag|blob|tree)/){re.escape(old)}\b",
+            r"\1v9.9.9",
+            self.readme,
+        )
+        updated = updated.replace(
+            f"[pq-stark-prover](https://github.com/glaux-eth/pq-stark-prover) [`{old}`]",
+            "[pq-stark-prover](https://github.com/glaux-eth/pq-stark-prover) [`v9.9.9`]",
+        )
+        updated = updated.replace(
+            f"Blinded quorum (`{old}`, cubic baseline)",
+            "Blinded quorum (`v9.9.9`, cubic baseline)",
+        )
         releases["pq-stark-prover"] = "v9.9.9"
         self.assertEqual(list(check(updated, self.facts)), [])
 
@@ -101,8 +115,10 @@ class ProfileTests(unittest.TestCase):
 
     def test_security_policy_matches(self):
         self.assertEqual(list(check_security(self.security, self.facts)), [])
-        stale = self.security.replace(self.facts["releases"]["pq-stark-prover"], "v0.5.0")
-        self.assertTrue(list(check_security(stale, self.facts)))
+        for old in ("v0.5.0", "v0.5.1"):
+            with self.subTest(old=old):
+                stale = self.security.replace(self.facts["releases"]["pq-stark-prover"], old)
+                self.assertTrue(list(check_security(stale, self.facts)))
         missing_slh = self.security.replace(self.facts["releases"]["slh-dsa-verifier"], "v9.9.9")
         self.assertTrue(list(check_security(missing_slh, self.facts)))
 
