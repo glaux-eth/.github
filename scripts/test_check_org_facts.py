@@ -115,7 +115,7 @@ class ProfileTests(unittest.TestCase):
 
     def test_security_policy_matches(self):
         self.assertEqual(list(check_security(self.security, self.facts)), [])
-        for old in ("v0.5.0", "v0.5.1"):
+        for old in ("v0.5.0", "v0.5.1", "v0.8.0"):
             with self.subTest(old=old):
                 stale = self.security.replace(self.facts["releases"]["pq-stark-prover"], old)
                 self.assertTrue(list(check_security(stale, self.facts)))

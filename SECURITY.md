@@ -16,7 +16,7 @@ A freeze identifies the code set aside for review. Independent security audits r
 | --- | --- |
 | `glaux` | The six `v0.6.0` contracts shipped with `v0.13.0` are `GlauxAccount`, `GlauxCold`, `GlauxChecks`, `GlauxEntry`, `GlauxSlhVerifier` and `P256Verifier`. The four Sepolia deployments are candidates (`canonical: false`). |
 | `slh-dsa-verifier` | The `v0.1.0` standalone verifier and its interface, `GlauxSlhVerifier.sol` and `ISlhDsaVerifier.sol`. Both are unchanged in `v0.2.0`; the optional ERC-7913 adapter and npm helpers sit outside the frozen scope. |
-| `pq-stark-prover` | The historical Rust prover and Solidity verifier core is tagged at `v0.3.1`, including the v1 batch proof implementation. The `v0.3.1` Solidity verifier (`contracts/src/`) is unchanged in `v0.8.0`; `v0.8.0` adds the Single-Statement L2 ERC-8569/Safe 1.5.0 adapters, streaming Merkle commitments in `quorum-zk`, and the Merge Tree L2 Solidity verifier alongside `Fp4Compact128` and the `Falcon-512`/`ML-DSA-65` L0 AIRs. |
+| `pq-stark-prover` | The historical Rust prover and Solidity verifier core is tagged at `v0.3.1`, including the v1 batch proof implementation. The `v0.3.1` Solidity verifier (`contracts/src/`) is unchanged in `v0.9.0`; `v0.9.0` adds direct Solidity verifiers, L0 STARK AIRs, and `C16` recursive STARK L2 verifiers across all six evaluated PQ schemes (`SLH-DSA-SHA2-128s`, `leanSPHINCS-160`, `Falcon-512`, `ML-DSA-65`, experimental `Calendar-SHRINCS`, and stateful `leanXMSS-Poseidon2`), alongside `MergeTreeL2Verifier` hardening and testnet/benchmark tooling. |
 
 ## Experimental code and integrations
 
