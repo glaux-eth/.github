@@ -26,7 +26,9 @@
 | [pq-stark-prover](https://github.com/glaux-eth/pq-stark-prover) [`v0.8.0`](https://github.com/glaux-eth/pq-stark-prover/releases/tag/v0.8.0) | Rust STARK prover, Safe 1.5.0 Single-L2 (`9.38M–9.42M` tx gas), `Fp4Compact128` (`< 128 KiB`), streaming Merkle ZK (up to `-99.98%` Merkle array RAM), Merge Tree L2 Solidity verifier (`12.01M` tx; `734 gas/record` est. at `C16384`), PQ L0 AIRs (`SLH-DSA`, `leanSPHINCS-160`, `Falcon-512`, `ML-DSA-65`) and experimental `Calendar-SHRINCS` benchmark | [**38,277 gas/sig**](https://github.com/glaux-eth/pq-stark-prover/blob/v0.8.0/docs/evidence-v3.md#ethereum-mainnet-demonstration) for 128 SLH-DSA signatures in one Ethereum Mainnet transaction |
 | [fips205-evm-bench](https://github.com/glaux-eth/fips205-evm-bench) | FIPS 205 conformance and EVM gas benchmarks | [Python and Solidity agree](https://github.com/glaux-eth/fips205-evm-bench/blob/main/reports/reproduction.md) on 180 vector entries covering 173 distinct inputs |
 
-**npm** · [`@glaux-eth/sdk@0.13.0`](https://www.npmjs.com/package/@glaux-eth/sdk/v/0.13.0) (latest) · [`@glaux-eth/slh-dsa-verifier@0.2.0`](https://www.npmjs.com/package/@glaux-eth/slh-dsa-verifier/v/0.2.0) (latest)
+**npm** · [`@glaux-eth/sdk@0.12.0`](https://www.npmjs.com/package/@glaux-eth/sdk/v/0.12.0) (latest) · [`@glaux-eth/slh-dsa-verifier@0.2.0`](https://www.npmjs.com/package/@glaux-eth/slh-dsa-verifier/v/0.2.0) (latest)
+
+`@glaux-eth/sdk@0.13.0` is not yet published on npm.
 
 **[Zero-DKG STARK Quorum](https://github.com/glaux-eth/pq-stark-prover/tree/v0.8.0/quorum)** proves that enough people approved an action by count or voting weight. Each signer creates their own key. One proof covers up to 128 signers.
 At the capacity-16 fixture size, the [cubic blinded gas model](https://github.com/glaux-eth/pq-stark-prover/blob/v0.8.0/quorum/docs/security-council-profiles.md#modeled-transactions) favors the blinded proof over direct SLH-DSA verification from **5 signers** (`t* = 5`).

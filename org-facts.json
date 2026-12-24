@@ -11,7 +11,7 @@
     "prover_core": "v0.3.1"
   },
   "npm": {
-    "@glaux-eth/sdk": {"version": "0.13.0", "tag": "latest"},
+    "@glaux-eth/sdk": {"version": "0.12.0", "tag": "latest"},
     "@glaux-eth/slh-dsa-verifier": {"version": "0.2.0", "tag": "latest"}
   },
   "addresses": {
