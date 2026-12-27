@@ -107,8 +107,8 @@ def check_claims(readme, facts):
         r"\bv0\.5\.[01]\b", r"\b5,?490,?276\b", r"\b6 signers\b",
         r"passed across all (?:four|4) Sepolia",
         r"ERC-4337[^.]*\b(?:on|across) all (?:four|4) Sepolia",
-        r"\bv1\.2\.0\s+add(?:s|ed)\s+QuorumFp4WindowEval\b",
-        r"capability fragments[^.]*SLH-DSA",
+        r"\bv1\.2\.0\s+(?:add(?:s|ed)|introduc(?:es|ed))\s+QuorumFp4WindowEval\b",
+        r"(?:capability fragments|GlauxCapabilityFragmentAccount)[^.]*\bSLH-DSA\b",
     ):
         match = re.search(pattern, plain, re.IGNORECASE)
         if match:
@@ -165,7 +165,11 @@ def check_security(security, facts):
     if stale:
         yield f"Stale prover release {stale[0]} in SECURITY.md"
 
-    misleading = re.search(r"\bv1\.2\.0\s+add(?:s|ed)\s+QuorumFp4WindowEval\b", plain, re.IGNORECASE)
+    misleading = re.search(
+        r"\bv1\.2\.0\s+(?:add(?:s|ed)|introduc(?:es|ed))\s+QuorumFp4WindowEval\b",
+        plain,
+        re.IGNORECASE,
+    )
     if misleading:
         yield f"Inaccurate release attribution in SECURITY.md: {misleading[0]}"
 

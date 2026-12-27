@@ -25,7 +25,14 @@ class ProfileTests(unittest.TestCase):
             "passed across all four Sepolia networks",
             "ERC-4337 estimation passed on **all 4**\nSepolia networks",
             "`v1.2.0` adds `QuorumFp4WindowEval`",
+            "`v1.2.0` introduced `QuorumFp4WindowEval`",
             "capability fragments for delegated `SLH-DSA` spending",
+            (
+                "- **[Capability fragments](https://github.com/glaux-eth/glaux/blob/v0.14.0/"
+                "src/modules/GlauxCapabilityFragmentAccount.sol) (experimental).** "
+                "The opt-in `GlauxCapabilityFragmentAccount` module defines delegated "
+                "`SLH-DSA` spending classes."
+            ),
         ):
             with self.subTest(claim=claim):
                 augmented = claim + "\n" + self.readme
@@ -123,11 +130,14 @@ class ProfileTests(unittest.TestCase):
                 self.assertTrue(list(check_security(stale, self.facts)))
         missing_slh = self.security.replace(self.facts["releases"]["slh-dsa-verifier"], "v9.9.9")
         self.assertTrue(list(check_security(missing_slh, self.facts)))
-        bad_window_eval = self.security.replace(
-            "`v1.2.0` rewrote `QuorumFp4WindowEval`", "`v1.2.0` added `QuorumFp4WindowEval`"
-        )
-        self.assertNotEqual(bad_window_eval, self.security)
-        self.assertTrue(list(check_security(bad_window_eval, self.facts)))
+        for bad_verb in ("added", "introduced"):
+            with self.subTest(bad_verb=bad_verb):
+                bad_window_eval = self.security.replace(
+                    "`v1.2.0` rewrote `QuorumFp4WindowEval`",
+                    f"`v1.2.0` {bad_verb} `QuorumFp4WindowEval`",
+                )
+                self.assertNotEqual(bad_window_eval, self.security)
+                self.assertTrue(list(check_security(bad_window_eval, self.facts)))
 
 
 if __name__ == "__main__":
