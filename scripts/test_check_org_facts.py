@@ -24,6 +24,8 @@ class ProfileTests(unittest.TestCase):
             "v0.5.0", "v0.5.1", "5,490,276 gas", "**6 signers**",
             "passed across all four Sepolia networks",
             "ERC-4337 estimation passed on **all 4**\nSepolia networks",
+            "`v1.2.0` adds `QuorumFp4WindowEval`",
+            "capability fragments for delegated `SLH-DSA` spending",
         ):
             with self.subTest(claim=claim):
                 augmented = claim + "\n" + self.readme
@@ -121,6 +123,11 @@ class ProfileTests(unittest.TestCase):
                 self.assertTrue(list(check_security(stale, self.facts)))
         missing_slh = self.security.replace(self.facts["releases"]["slh-dsa-verifier"], "v9.9.9")
         self.assertTrue(list(check_security(missing_slh, self.facts)))
+        bad_window_eval = self.security.replace(
+            "`v1.2.0` rewrote `QuorumFp4WindowEval`", "`v1.2.0` added `QuorumFp4WindowEval`"
+        )
+        self.assertNotEqual(bad_window_eval, self.security)
+        self.assertTrue(list(check_security(bad_window_eval, self.facts)))
 
 
 if __name__ == "__main__":
