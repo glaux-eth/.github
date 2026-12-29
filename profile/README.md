@@ -8,21 +8,21 @@
 
 <h3 align="center">Delegate convenience. Depend on no one.</h3>
 
-**Glaux** is a personal Ethereum smart account designed primarily for everyday smartphone use, yet open to any mix of keys across phones, passkeys, security keys and hardware wallets. It is built to outlast wallet apps, cloud passkeys, vendors, bundlers and opt-in ERC-7579 modules through a 2-of-3 or 2-of-4 on-chain key quorum, native-gas transactions and a pre-provisioned post-quantum reserve at the same address on today’s EVM.
+**[Glaux](https://github.com/glaux-eth/glaux)** is a sovereign, self-custodial personal smart account for Ethereum. Designed for everyday smartphone use, it gives the account holder control through a 2-of-3 or 2-of-4 on-chain quorum with any mix of phone keys, passkeys, security keys and hardware wallets. Holders can replace lost keys and keep the same address. Native-gas transactions work independently of wallet providers and bundlers, and hybrid accounts can bind a post-quantum reserve at creation.
 
+- **[Multi-testnet account recovery](#testnet-deployments).** Live recovery and atomic catch-up passed on Ethereum Sepolia and a fresh Arbitrum Sepolia account with `0 B` of private backup for published updates.
 - **[Standalone FIPS 205 Solidity verifier](#repositories).** `GlauxSlhVerifier` verifies `SLH-DSA-SHA2-128s` in **2,058 B** runtime bytecode (127 SLOC, 0 storage slots, SHA-256 precompile only).
 - **[Ethereum Mainnet STARK proof](#what-the-stark-results-measure).** One Mainnet transaction verified **128 FIPS 205 signatures at `38,277 gas/sig`** including calldata, using a hash-only STARK with zero `crates.io` dependencies.
-- **[Multi-testnet recovery (`#46`)](#testnet-deployments).** Live recovery and atomic catch-up passed across Ethereum Sepolia and a fresh Arbitrum Sepolia account with `0 B` of private backup for published updates.
 
-> **Unaudited · testnets only · do not use real funds.** [Security policy](https://github.com/glaux-eth/.github/blob/main/SECURITY.md)
+[Recovery walkthrough](https://github.com/glaux-eth/glaux/blob/v0.14.0/docs/recovery-walkthrough.md) · [2-of-4 key loss simulator](https://github.com/glaux-eth/glaux/tree/v0.14.0/docs/survival-simulator) · [Device compatibility checks](https://github.com/glaux-eth/glaux/tree/v0.14.0/docs/device-probe)
 
 ## Repositories
 
 | Project | What it does | Evidence |
 | --- | --- | --- |
-| [Glaux](https://github.com/glaux-eth/glaux) [`v0.14.0`](https://github.com/glaux-eth/glaux/releases/tag/v0.14.0) | Personal smart accounts (smartphone-first, open to any key mix) and a [TypeScript SDK](https://github.com/glaux-eth/glaux/tree/v0.14.0/sdk) | Six core contracts at the same addresses on [4 Sepolia testnets](#testnet-deployments) |
+| [Glaux](https://github.com/glaux-eth/glaux) [`v0.14.0`](https://github.com/glaux-eth/glaux/releases/tag/v0.14.0) | Self-custodial personal smart account and [TypeScript SDK](https://github.com/glaux-eth/glaux/tree/v0.14.0/sdk) | Six core contracts at the same addresses on [4 Sepolia testnets](#testnet-deployments) |
 | [slh-dsa-verifier](https://github.com/glaux-eth/slh-dsa-verifier) [`v0.2.0`](https://github.com/glaux-eth/slh-dsa-verifier/releases/tag/v0.2.0) | Standalone Pure FIPS 205 Solidity verifier for `SLH-DSA-SHA2-128s` and optional ERC-7913 adapter | [**2,058 B** runtime, 127 SLOC](https://github.com/glaux-eth/slh-dsa-verifier/blob/v0.2.0/AUDIT_SCOPE.md) (frozen `GlauxSlhVerifier.sol` unchanged from `v0.1.0`), 0 storage slots, SHA-256 precompile only |
-| [leansphincs-verifier](https://github.com/glaux-eth/leansphincs-verifier) [`v0.1.0`](https://github.com/glaux-eth/leansphincs-verifier/releases/tag/v0.1.0) | Standalone Solidity and Yul verifier for `leanSPHINCS-160` (stateless hash-based, Keccak-256 only; not FIPS 205) | [**5,692 B** runtime, ~93.1k gas](https://github.com/glaux-eth/leansphincs-verifier/releases/tag/v0.1.0), 0 storage slots, identical Prague and Osaka bytecode |
+| [leansphincs-verifier](https://github.com/glaux-eth/leansphincs-verifier) [`v0.1.0`](https://github.com/glaux-eth/leansphincs-verifier/releases/tag/v0.1.0) | Standalone Solidity and Yul verifier for `leanSPHINCS-160`, a stateless hash-based scheme using only Keccak-256 | [**5,692 B** runtime, ~93.1k gas](https://github.com/glaux-eth/leansphincs-verifier/releases/tag/v0.1.0), 0 storage slots, identical Prague and Osaka bytecode |
 | [pq-stark-prover](https://github.com/glaux-eth/pq-stark-prover) [`v1.2.0`](https://github.com/glaux-eth/pq-stark-prover/releases/tag/v1.2.0) | Rust STARK prover, Safe 1.5.0 Single-L2 (`9.38M–9.42M` tx gas, `> 128 KiB` wire), `Fp4Compact128 V2` (`C64`/`C128`, `< 128 KiB`), streaming Merkle ZK (up to `-99.98%` Merkle array RAM), Merge Tree L2 Solidity verifier (`12.01M` tx; `734 gas/record` est. at `C16384`), and 6/6 direct & STARK L2 PQ schemes (`SLH-DSA-SHA2-128s`, `leanSPHINCS-160`, `Falcon-512`, `ML-DSA-65`, experimental `Calendar-SHRINCS`, and stateful `leanXMSS-Poseidon2`) | [**38,277 gas/sig**](https://github.com/glaux-eth/pq-stark-prover/blob/v1.2.0/docs/evidence-v3.md#ethereum-mainnet-demonstration) for 128 SLH-DSA signatures in one Ethereum Mainnet transaction |
 | [fips205-evm-bench](https://github.com/glaux-eth/fips205-evm-bench) | FIPS 205 conformance and EVM gas benchmarks | [Python and Solidity agree](https://github.com/glaux-eth/fips205-evm-bench/blob/main/reports/reproduction.md) on 180 vector entries covering 173 distinct inputs |
 
@@ -32,9 +32,7 @@
 
 **[Zero-DKG STARK Quorum](https://github.com/glaux-eth/pq-stark-prover/tree/v1.2.0/quorum)** proves that enough people approved an action by count or voting weight. Each signer creates their own key. One proof covers up to 128 signers.
 At the capacity-16 fixture size, the [cubic blinded gas model](https://github.com/glaux-eth/pq-stark-prover/blob/v1.2.0/quorum/docs/security-council-profiles.md#modeled-transactions) favors the blinded proof over direct SLH-DSA verification from **5 signers** (`t* = 5`).
-The proposed [`IQuorumVerifier`](https://github.com/glaux-eth/pq-stark-prover/blob/v1.2.0/quorum/examples/IQuorumVerifier.sol) has ERC-165 interface ID `0xcf61b5e4` ([ERC-8569 · Ethereum Magicians #30833](https://ethereum-magicians.org/t/erc-8569-threshold-quorum-verifiers/30833)).
-
-[Recovery walkthrough](https://github.com/glaux-eth/glaux/blob/v0.14.0/docs/recovery-walkthrough.md) · [2-of-4 key loss simulator](https://github.com/glaux-eth/glaux/tree/v0.14.0/docs/survival-simulator) · [Device compatibility checks](https://github.com/glaux-eth/glaux/tree/v0.14.0/docs/device-probe)
+The proposed [`IQuorumVerifier`](https://github.com/glaux-eth/pq-stark-prover/blob/v1.2.0/quorum/examples/IQuorumVerifier.sol) interface is part of [draft ERC-8569](https://ethereum-magicians.org/t/erc-8569-threshold-quorum-verifiers/30833).
 
 ## New in Glaux `v0.14.0`
 
@@ -44,7 +42,7 @@ The proposed [`IQuorumVerifier`](https://github.com/glaux-eth/pq-stark-prover/bl
 - **DeFi sessions.** Adds the opt-in `GlauxDefiSessionValidator` module.
 - **Code hash lock.** `codehash.lock` pins `49` entries (all `canonical: false`).
 
-Also in the repository from earlier releases: the [`coa-lint` migration policy linter](https://github.com/glaux-eth/glaux/blob/v0.14.0/sdk/src/coaLint.ts), the opt-in [`GlauxStagioniEscrow` inheritance module](https://github.com/glaux-eth/glaux/blob/v0.14.0/src/modules/GlauxStagioniEscrow.sol), experimental [capability fragments](https://github.com/glaux-eth/glaux/blob/v0.14.0/src/modules/GlauxCapabilityFragmentAccount.sol) pairing a `Calendar-SHRINCS` fast path with a stateless `leanSPHINCS-160` fallback, the `Glaux7579Adapter` namespace-aware guard after `MIGRA`, and `Glaux8151VouchModule` (relayable EIP-8151 vouches).
+Earlier releases added the [`coa-lint` migration policy linter](https://github.com/glaux-eth/glaux/blob/v0.14.0/sdk/src/coaLint.ts), the opt-in [`GlauxStagioniEscrow` inheritance module](https://github.com/glaux-eth/glaux/blob/v0.14.0/src/modules/GlauxStagioniEscrow.sol), experimental [capability fragments](https://github.com/glaux-eth/glaux/blob/v0.14.0/src/modules/GlauxCapabilityFragmentAccount.sol) pairing a `Calendar-SHRINCS` fast path with a stateless `leanSPHINCS-160` fallback, the `Glaux7579Adapter` namespace-aware guard after migration to post-quantum signing, and `Glaux8151VouchModule` (relayable EIP-8151 vouches).
 
 The six core contracts (`F`, `V`, `C`, `R`, `I` and `Entry`) are byte-for-byte unchanged from `v0.6.0`. `GlauxSlhVerifier.sol` stays frozen at 2,058 B.
 
@@ -96,20 +94,20 @@ Old keys remain valid on each network until it receives the change.
 
 ## What the STARK results measure
 
-Both verifiers use a hash-only STARK with no pairings, no trusted setup and zero `crates.io` dependencies; full gas tables and reproduction steps live in the [`pq-stark-prover` README](https://github.com/glaux-eth/pq-stark-prover/blob/v1.2.0/README.md#zero-dkg-stark-quorum).
+The Mainnet batch and blinded quorum use hash-only STARK proofs with no pairings, no trusted setup and zero `crates.io` dependencies. The [`pq-stark-prover` README](https://github.com/glaux-eth/pq-stark-prover/blob/v1.2.0/README.md#zero-dkg-stark-quorum) has the full gas tables and reproduction steps.
 
-- **[Mainnet batch proof](https://github.com/glaux-eth/pq-stark-prover/blob/v1.2.0/README.md#verify-mainnet).** One key signed 128 distinct synthetic operation hashes (`4,899,342` gas including calldata, excluding off-chain proving). The classical soundness bound for the [`v0.3.1` core](https://github.com/glaux-eth/pq-stark-prover/releases/tag/v0.3.1) gives no end-to-end quantum security guarantee.
+- **[Mainnet batch proof](https://github.com/glaux-eth/pq-stark-prover/blob/v1.2.0/README.md#verify-mainnet).** One key signed 128 distinct synthetic operation hashes (`4,899,342` gas including calldata, excluding off-chain proving). The soundness bound for the [`v0.3.1` core](https://github.com/glaux-eth/pq-stark-prover/releases/tag/v0.3.1) applies to classical proof soundness.
 - **Blinded quorum (`v1.2.0`, cubic baseline).** At capacity 16 (2-approval fixture: `4,915,856` worst-case tx gas, `29.3%` of the EIP-7825 cap), the cubic model breaks even against direct `SLH-DSA-SHA2-128s` verification at **5 signers** for gas (`t* = 5`) and **14 signers** for calldata. For `9-of-12`, raw verification costs **1.8031×** in the 2-approval model extrapolation and **1.65×** against the [local 9-approval Safe 1.5.0 benchmark](https://github.com/glaux-eth/pq-stark-prover/blob/main/quorum/examples/safe-9of12/README.md#measured-safe-150-transaction) (`5,364,514` worst-case gas).
 
-Roster and policy changes require STARK-proven `ROTATE_TAG` quorum proofs with no administrator override. `glaux.quorum.stark.zk.v1` is an unaudited research candidate for public signer-subset anonymity: the coordinator still sees who signed, and policies with unanimity or dominant weights yield zero signer-subset anonymity.
+Only a STARK quorum proof can authorize changes to the roster or policy. The blinded proof explores signer-subset anonymity for public observers. The coordinator sees who signed, and policies with unanimity or dominant weights yield zero signer-subset anonymity.
 
 ## Testnet deployments
 
 The [Glaux candidate manifest](https://github.com/glaux-eth/glaux/blob/v0.14.0/deploy/glaux-k1-testnet-candidate.json) marks these deployments `canonical: false`.
 The six contracts frozen at `v0.6.0` passed [deployment, P-256 precompile and runtime code hash checks](https://github.com/glaux-eth/glaux/blob/v0.14.0/docs/multichain.md) on Ethereum Sepolia (`11155111`), Arbitrum Sepolia (`421614`), Base Sepolia (`84532`) and OP Sepolia (`11155420`).
-Live recovery and atomic catch-up passed on Ethereum Sepolia and a fresh Arbitrum Sepolia account ([Issue #46 proof bundle](https://github.com/glaux-eth/glaux/tree/main/docs/proofs/issue-46), [runbook](https://github.com/glaux-eth/glaux/blob/main/docs/recovery-proof-runbook.md)).
+Live recovery and atomic catch-up passed on Ethereum Sepolia and a fresh Arbitrum Sepolia account ([recovery proof bundle](https://github.com/glaux-eth/glaux/tree/main/docs/proofs/issue-46), [runbook](https://github.com/glaux-eth/glaux/blob/main/docs/recovery-proof-runbook.md)).
 
-**[Keyless `v0.6.0` probes (Issue #47)](https://github.com/glaux-eth/glaux/tree/main/docs/proofs/issue-47)**
+**[Keyless `v0.6.0` probes](https://github.com/glaux-eth/glaux/tree/main/docs/proofs/issue-47)**
 
 - **ERC-4337 bundler estimates** met the `500,000` verification gas limit only on Arbitrum Sepolia, Base Sepolia and OP Sepolia. On [Ethereum Sepolia](https://github.com/glaux-eth/glaux/blob/main/docs/proofs/issue-47/live-v060-11155111.json), Candide returned `AA13` and Pimlico estimated `714,172` verification gas.
 - **Deployless ERC-6492 verification** passed on all four Sepolia networks.
@@ -124,6 +122,12 @@ Full release qualification remains open for per-network cost comparisons, live `
 | `R` | `GlauxCold` | `0x3b7A0Ba150d21F5081Ad382E325D26a9536882da` |
 | `I` | `GlauxAccount` | `0x91cc8B13A3860F6b35DDb2E6860825E833b0dC06` |
 | `Entry` (`E`) | `GlauxEntry` | `0x1338667649bBfb818ee6d9F938CF34C3f722b79f` |
+
+## Status and security
+
+Glaux account deployments are for testnet use with test funds, and independent security audits are pending.
+
+[Security policy](https://github.com/glaux-eth/.github/blob/main/SECURITY.md)
 
 ## Contact
 
