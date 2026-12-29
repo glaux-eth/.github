@@ -136,7 +136,10 @@ def check_claims(readme, facts):
         ),
         "On Ethereum Sepolia, Candide returned AA13 and Pimlico estimated 714,172 verification gas",
         "Deployless ERC-6492 verification passed on all four Sepolia networks",
-        "Unaudited · testnets only · do not use real funds.",
+        (
+            "Glaux account deployments are for testnet use with test funds, and "
+            "independent security audits are pending."
+        ),
     ):
         if not re.search(r"(?<![\w,.])" + re.escape(claim), plain):
             yield f"Missing or inconsistent claim: {claim}"

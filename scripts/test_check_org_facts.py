@@ -116,7 +116,8 @@ class ProfileTests(unittest.TestCase):
         self.assertEqual(list(check(updated, self.facts)), [])
 
     def test_warning_and_credit(self):
-        self.assert_rejected("Unaudited", "Audited")
+        self.assert_rejected("for testnet use with test funds", "for production use")
+        self.assert_rejected("security audits are pending", "security audits are complete")
         self.assertTrue(list(check(self.readme + "extra line", self.facts)))
 
     def test_anonymity_boundary_required(self):
