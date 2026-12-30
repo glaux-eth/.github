@@ -123,8 +123,10 @@ def check_glaux_scope(plain, facts):
             yield f"Unexpected SDK version {version}"
     for pattern in (
         r"\b(?:live|deployed) k2\b",
-        r"\bk2(?: (?:core|reference|candidate|contracts?))*"
-        r" (?:(?:is|are|remains?|now) )*(?:live|deployed) on\b",
+        (
+            r"\bk2(?: (?:core|reference|candidate|contracts?))*"
+            r" (?:(?:is|are|remains?|now) )*(?:live|deployed)\b"
+        ),
     ):
         match = re.search(pattern, plain, re.IGNORECASE)
         if match:
@@ -226,7 +228,7 @@ def check_security(security, facts):
 
     yield from check_glaux_scope(plain, facts)
 
-    stale =re.search(r"\bv0\.5\.[01]\b", plain)
+    stale = re.search(r"\bv0\.5\.[01]\b", plain)
     if stale:
         yield f"Stale prover release {stale[0]} in SECURITY.md"
 

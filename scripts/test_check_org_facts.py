@@ -93,8 +93,16 @@ class ProfileTests(unittest.TestCase):
             ("The `v0.15.0` k1 core is frozen.", "Expected v0.6.0 for k1, found v0.15.0"),
             ("The `v0.6.0` k2 candidate is local.", "Expected v0.15.0 for k2, found v0.6.0"),
             (
+                "The k2 core candidate is live.",
+                "k2 is local and undeployed: k2 core candidate is live",
+            ),
+            (
                 "The k2 core candidate is **live** on four\nSepolia testnets.",
-                "k2 is local and undeployed: k2 core candidate is live on",
+                "k2 is local and undeployed: k2 core candidate is live",
+            ),
+            (
+                "The k2 core candidate is deployed.",
+                "k2 is local and undeployed: k2 core candidate is deployed",
             ),
             ("The deployed k2 core is frozen.", "k2 is local and undeployed: deployed k2"),
         ):
@@ -105,7 +113,10 @@ class ProfileTests(unittest.TestCase):
                 )
 
     def test_accurate_k2_status_is_accepted(self):
-        claim = "The undeployed k2 candidate is not live on Sepolia.\n"
+        claim = (
+            "The undeployed k2 candidate is not live on Sepolia.\n"
+            "The k2 core candidate is not deployed.\n"
+        )
         self.assertEqual(list(check(claim + self.readme, self.facts)), [])
         self.assertEqual(list(check_security(claim + self.security, self.facts)), [])
 
