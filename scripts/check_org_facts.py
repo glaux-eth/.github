@@ -121,16 +121,22 @@ def check_glaux_scope(plain, facts):
     for version in re.findall(r"@glaux-eth/sdk@(\d+\.\d+\.\d+)\b", plain):
         if version not in sdk_versions:
             yield f"Unexpected SDK version {version}"
-    for pattern in (
-        r"\b(?:live|deployed) k2\b",
-        (
-            r"\bk2(?: (?:core|reference|candidate|contracts?))*"
-            r" (?:(?:is|are|remains?|now) )*(?:live|deployed)\b"
-        ),
-    ):
-        match = re.search(pattern, plain, re.IGNORECASE)
-        if match:
-            yield f"k2 is local and undeployed: {match[0]}"
+
+    status = (
+        r"\bk2(?: (?:core|reference|candidate|contracts?))*"
+        r" (?:(?:is|are|was|were|has|have|been|remains?|now|already|currently|still|not only) )*"
+        r"(?:live|deployed)\b"
+    )
+    # Match explicit denials before their embedded status claims.
+    claims = (
+        rf"\b(?:claim|assertion) that (?:the )?{status}"
+        r"(?: (?:on|across|to|in)(?: (?!is\b)[\w-]+)+)? is (?:false|untrue)\b"
+        r"|\b(?:no|never|not(?: yet)?) (?:live|deployed) k2\b"
+        rf"|(?P<positive>{status}(?! nowhere\b)|(?<!\bnon-)\b(?:live|deployed) k2\b)"
+    )
+    for match in re.finditer(claims, plain, re.IGNORECASE):
+        if claim := match["positive"]:
+            yield f"k2 is local and undeployed: {claim}"
 
 
 def check_claims(readme, facts):

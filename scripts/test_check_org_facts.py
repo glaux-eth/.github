@@ -97,6 +97,10 @@ class ProfileTests(unittest.TestCase):
                 "k2 is local and undeployed: k2 core candidate is live",
             ),
             (
+                "The k2 core candidate is **live** on four Sepolia testnets.",
+                "k2 is local and undeployed: k2 core candidate is live",
+            ),
+            (
                 "The k2 core candidate is **live** on four\nSepolia testnets.",
                 "k2 is local and undeployed: k2 core candidate is live",
             ),
@@ -105,6 +109,18 @@ class ProfileTests(unittest.TestCase):
                 "k2 is local and undeployed: k2 core candidate is deployed",
             ),
             ("The deployed k2 core is frozen.", "k2 is local and undeployed: deployed k2"),
+            (
+                "The k2 core candidate is live on Sepolia (canonical: false).",
+                "k2 is local and undeployed: k2 core candidate is live",
+            ),
+            (
+                "The k2 core candidate is deployed nowhere, but the k2 core candidate is live.",
+                "k2 is local and undeployed: k2 core candidate is live",
+            ),
+            (
+                "The claim that the k2 core candidate is live is false. The deployed k2 core is frozen.",
+                "k2 is local and undeployed: deployed k2",
+            ),
         ):
             with self.subTest(claim=claim):
                 self.assertEqual(list(check(claim + "\n" + self.readme, self.facts)), [error])
@@ -113,12 +129,19 @@ class ProfileTests(unittest.TestCase):
                 )
 
     def test_accurate_k2_status_is_accepted(self):
-        claim = (
-            "The undeployed k2 candidate is not live on Sepolia.\n"
-            "The k2 core candidate is not deployed.\n"
-        )
-        self.assertEqual(list(check(claim + self.readme, self.facts)), [])
-        self.assertEqual(list(check_security(claim + self.security, self.facts)), [])
+        for claim in (
+            "The undeployed k2 candidate is not live on Sepolia.",
+            "The k2 core candidate is not deployed.",
+            "The k2 core candidate is deployed nowhere.",
+            "The claim that the k2 core candidate is live is false.",
+            "The claim that the k2 core candidate is deployed on Sepolia is untrue.",
+            "The k2 core candidate has never been deployed.",
+            "The k2 core candidate is not yet live.",
+            "The non-live k2 core candidate is frozen.",
+        ):
+            with self.subTest(claim=claim):
+                self.assertEqual(list(check(claim + "\n" + self.readme, self.facts)), [])
+                self.assertEqual(list(check_security(claim + "\n" + self.security, self.facts)), [])
 
     def test_codehash_lock(self):
         self.assert_rejected("pins `50` entries", "pins `49` entries")
