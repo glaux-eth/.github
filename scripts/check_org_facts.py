@@ -8,6 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 GITHUB = "https://github.com/glaux-eth/"
 PROVER = "pq-stark-prover"
+SECURITY_CONTACT = "glaux-eth@protonmail.com"
 CONTRACTS = {
     "F": "P256Verifier",
     "V": "GlauxSlhVerifier",
@@ -40,6 +41,11 @@ def check_links(readme, facts):
     core_link = f"[`{core}` core]({GITHUB}{PROVER}/releases/tag/{core})"
     if core_link not in readme:
         yield f"Expected historical soundness reference {core_link}"
+
+    for label, cut in (("k1 deployment manifest", "k1"), ("k2 core candidate", "k2")):
+        url = f"{GITHUB}glaux/blob/{releases['glaux']}/deploy/glaux-{cut}-testnet-candidate.json"
+        if f"[{label}]({url})" not in readme:
+            yield f"Expected {label} linked to {url}"
 
     for label, url in LINK.findall(readme):
         if not url.startswith(GITHUB):
@@ -91,6 +97,48 @@ def check_addresses(readme, addresses):
             yield f"Unknown address {address}"
 
 
+def glaux_baseline_claims(facts):
+    deployment = facts["historical_versions"]["glaux_deployments"]
+    release = facts["releases"]["glaux"]
+    return (
+        f"The frozen {deployment} k1 core remains live on four Sepolia testnets (canonical: false).",
+        f"Glaux {release} includes the local, undeployed k2 core candidate (canonical: false).",
+    )
+
+
+def check_glaux_scope(plain, facts):
+    # Required claims alone cannot catch contradictory text added beside them.
+    release = facts["releases"]["glaux"]
+    deployment = facts["historical_versions"]["glaux_deployments"]
+    for version in re.findall(r"\bGlaux (v\d+\.\d+\.\d+)\b", plain, re.IGNORECASE):
+        if version not in (release, deployment):
+            yield f"Unexpected Glaux version {version}"
+    for version, cut in re.findall(r"\b(v\d+\.\d+\.\d+) k([12])\b", plain):
+        expected = deployment if cut == "1" else release
+        if version != expected:
+            yield f"Expected {expected} for k{cut}, found {version}"
+    sdk_versions = (facts["npm"]["@glaux-eth/sdk"]["version"], release.removeprefix("v"))
+    for version in re.findall(r"@glaux-eth/sdk@(\d+\.\d+\.\d+)\b", plain):
+        if version not in sdk_versions:
+            yield f"Unexpected SDK version {version}"
+
+    status = (
+        r"\bk2(?: (?:core|reference|candidate|contracts?))*"
+        r" (?:(?:is|are|was|were|has|have|been|remains?|now|already|currently|still|not only) )*"
+        r"(?:live|deployed)\b"
+    )
+    # Match explicit denials before their embedded status claims.
+    claims = (
+        rf"\b(?:claim|assertion) that (?:the )?{status}"
+        r"(?: (?:on|across|to|in)(?: (?!is\b)[\w-]+)+)? is (?:false|untrue)\b"
+        r"|\b(?:no|never|not(?: yet)?) (?:live|deployed) k2\b"
+        rf"|(?P<positive>{status}(?! nowhere\b)|(?<!\bnon-)\b(?:live|deployed) k2\b)"
+    )
+    for match in re.finditer(claims, plain, re.IGNORECASE):
+        if claim := match["positive"]:
+            yield f"k2 is local and undeployed: {claim}"
+
+
 def check_claims(readme, facts):
     # Keep visible labels and ignore Markdown emphasis and line wrapping.
     plain = LINK.sub(r"\1", readme).replace("`", "").replace("**", "")
@@ -100,8 +148,12 @@ def check_claims(readme, facts):
     gas = q["gas_break_even_signers"]
     calldata = q["calldata_break_even_signers"]
     prover = facts["releases"][PROVER]
+    glaux = facts["releases"]["glaux"]
     deployment = facts["historical_versions"]["glaux_deployments"]
     slh_core = facts["historical_versions"]["slh_verifier_core"]
+    sdk = facts["npm"]["@glaux-eth/sdk"]
+
+    yield from check_glaux_scope(plain, facts)
 
     for pattern in (
         r"\bv0\.5\.[01]\b", r"\b5,?490,?276\b", r"\b6 signers\b",
@@ -117,7 +169,22 @@ def check_claims(readme, facts):
     for claim in (
         "cubic blinded gas model", f"Blinded quorum ({prover}, cubic baseline)",
         f"unchanged from {slh_core}",
-        f"frozen at {deployment}", f"Keyless {deployment} probes",
+        *glaux_baseline_claims(facts),
+        f"Local k2 reference candidate and six frozen {deployment} k1 contracts live on 4 Sepolia testnets",
+        "Deployment checks and transaction planning stay pinned to the live k1 runtimes.",
+        (
+            "The live k1 core blocks EIP-7702 delegation targets with the 0xef0100 prefix. "
+            "The k2 candidate blocks the full 0xef01 prefix."
+        ),
+        f"New in Glaux {glaux}",
+        f"Keyless {deployment} probes",
+        f"codehash.lock pins {metrics['codehash_lock_entries']} entries, including the opt-in GlauxCoa7579Validator",
+        "All entries are marked canonical: false.",
+        f"GlauxSlhVerifier.sol is unchanged at {metrics['verifier_runtime_bytes']:,} B of runtime bytecode.",
+        (
+            f"@glaux-eth/sdk@{glaux.removeprefix('v')} is prepared in the repository checkout. "
+            f"npm still serves {sdk['version']} as {sdk['tag']}."
+        ),
         f"{metrics['verifier_runtime_bytes']:,} B runtime",
         f"{metrics['leansphincs_runtime_bytes']:,} B runtime",
         f"{gas} signers (t* = {gas})",
@@ -140,6 +207,7 @@ def check_claims(readme, facts):
             "Glaux account deployments are for testnet use with test funds, and "
             "independent security audits are pending."
         ),
+        SECURITY_CONTACT,
     ):
         if not re.search(r"(?<![\w,.])" + re.escape(claim), plain):
             yield f"Missing or inconsistent claim: {claim}"
@@ -164,6 +232,8 @@ def check_security(security, facts):
     releases = facts["releases"]
     hist = facts["historical_versions"]
 
+    yield from check_glaux_scope(plain, facts)
+
     stale = re.search(r"\bv0\.5\.[01]\b", plain)
     if stale:
         yield f"Stale prover release {stale[0]} in SECURITY.md"
@@ -177,7 +247,11 @@ def check_security(security, facts):
         yield f"Inaccurate release attribution in SECURITY.md: {misleading[0]}"
 
     for expected in (
-        f"six {hist['glaux_deployments']} contracts shipped with {releases['glaux']}",
+        *glaux_baseline_claims(facts),
+        "GlauxSlhVerifier.sol is unchanged.",
+        "All releases, prototypes and deployments are unaudited.",
+        "Glaux account deployments are for testnet use only.",
+        SECURITY_CONTACT,
         f"{hist['slh_verifier_core']} standalone verifier",
         f"unchanged in {releases['slh-dsa-verifier']}",
         f"core is tagged at {hist['prover_core']}",

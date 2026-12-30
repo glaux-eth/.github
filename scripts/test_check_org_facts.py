@@ -28,7 +28,7 @@ class ProfileTests(unittest.TestCase):
             "`v1.2.0` introduced `QuorumFp4WindowEval`",
             "capability fragments for delegated `SLH-DSA` spending",
             (
-                "- **[Capability fragments](https://github.com/glaux-eth/glaux/blob/v0.14.0/"
+                "- **[Capability fragments](https://github.com/glaux-eth/glaux/blob/v0.15.0/"
                 "src/modules/GlauxCapabilityFragmentAccount.sol) (experimental).** "
                 "The opt-in `GlauxCapabilityFragmentAccount` module defines delegated "
                 "`SLH-DSA` spending classes."
@@ -60,6 +60,102 @@ class ProfileTests(unittest.TestCase):
                 self.assert_rejected(f"{name}@{package['version']}", f"{name}@9.9.9")
                 self.assert_rejected(f"{name}/v/{package['version']}", f"{name}/v/9.9.9")
                 self.assert_rejected(f"({package['tag']})", "(next)")
+
+    def test_glaux_release_scope(self):
+        manifest_base = "https://github.com/glaux-eth/glaux/blob/v0.15.0/deploy"
+        for before, after in (
+            ("New in Glaux `v0.15.0`", "New in Glaux `v0.14.0`"),
+            ("local, undeployed [k2 core candidate]", "live [k2 core candidate]"),
+            ("frozen `v0.6.0` k1 core remains live", "frozen `v0.15.0` k2 core remains live"),
+            ("Local k2 reference candidate", "Frozen k2 reference candidate"),
+            ("six frozen `v0.6.0` k1 contracts", "six frozen k2 contracts"),
+            ("pinned to the live k1 runtimes", "pinned to the k2 runtimes"),
+            ("The live k1 core blocks", "The core blocks"),
+            ("The k2 candidate blocks the full `0xef01`", "The k2 candidate blocks the full `0xef0100`"),
+            ("`canonical: false`). `GlauxSlhVerifier.sol`", "`canonical: true`). `GlauxSlhVerifier.sol`"),
+            ("is unchanged at `2,058 B`", "changed to `2,100 B`"),
+            (
+                f"[k2 core candidate]({manifest_base}/glaux-k2-testnet-candidate.json)",
+                f"[k2 core candidate]({manifest_base}/glaux-k1-testnet-candidate.json)",
+            ),
+            (
+                f"[k1 deployment manifest]({manifest_base}/glaux-k1-testnet-candidate.json)",
+                f"[k1 deployment manifest]({manifest_base}/glaux-k2-testnet-candidate.json)",
+            ),
+        ):
+            with self.subTest(before=before):
+                self.assert_rejected(before, after)
+
+    def test_added_glaux_drift_even_if_current_claims_remain(self):
+        for claim, error in (
+            ("Glaux `v0.14.0` is the current release.", "Unexpected Glaux version v0.14.0"),
+            ("`@glaux-eth/sdk@0.14.0` is prepared.", "Unexpected SDK version 0.14.0"),
+            ("The `v0.15.0` k1 core is frozen.", "Expected v0.6.0 for k1, found v0.15.0"),
+            ("The `v0.6.0` k2 candidate is local.", "Expected v0.15.0 for k2, found v0.6.0"),
+            (
+                "The k2 core candidate is live.",
+                "k2 is local and undeployed: k2 core candidate is live",
+            ),
+            (
+                "The k2 core candidate is **live** on four Sepolia testnets.",
+                "k2 is local and undeployed: k2 core candidate is live",
+            ),
+            (
+                "The k2 core candidate is **live** on four\nSepolia testnets.",
+                "k2 is local and undeployed: k2 core candidate is live",
+            ),
+            (
+                "The k2 core candidate is deployed.",
+                "k2 is local and undeployed: k2 core candidate is deployed",
+            ),
+            ("The deployed k2 core is frozen.", "k2 is local and undeployed: deployed k2"),
+            (
+                "The k2 core candidate is live on Sepolia (canonical: false).",
+                "k2 is local and undeployed: k2 core candidate is live",
+            ),
+            (
+                "The k2 core candidate is deployed nowhere, but the k2 core candidate is live.",
+                "k2 is local and undeployed: k2 core candidate is live",
+            ),
+            (
+                "The claim that the k2 core candidate is live is false. The deployed k2 core is frozen.",
+                "k2 is local and undeployed: deployed k2",
+            ),
+        ):
+            with self.subTest(claim=claim):
+                self.assertEqual(list(check(claim + "\n" + self.readme, self.facts)), [error])
+                self.assertEqual(
+                    list(check_security(claim + "\n" + self.security, self.facts)), [error]
+                )
+
+    def test_accurate_k2_status_is_accepted(self):
+        for claim in (
+            "The undeployed k2 candidate is not live on Sepolia.",
+            "The k2 core candidate is not deployed.",
+            "The k2 core candidate is deployed nowhere.",
+            "The claim that the k2 core candidate is live is false.",
+            "The claim that the k2 core candidate is deployed on Sepolia is untrue.",
+            "The k2 core candidate has never been deployed.",
+            "The k2 core candidate is not yet live.",
+            "The non-live k2 core candidate is frozen.",
+        ):
+            with self.subTest(claim=claim):
+                self.assertEqual(list(check(claim + "\n" + self.readme, self.facts)), [])
+                self.assertEqual(list(check_security(claim + "\n" + self.security, self.facts)), [])
+
+    def test_codehash_lock(self):
+        self.assert_rejected("pins `50` entries", "pins `49` entries")
+        self.assert_rejected("opt-in `GlauxCoa7579Validator`", "opt-in `Glaux7579Adapter`")
+        self.assert_rejected("All entries are marked `canonical: false`", "All entries are canonical")
+        self.facts["metrics"]["codehash_lock_entries"] = 49
+        self.assertTrue(list(check(self.readme, self.facts)))
+
+    def test_sdk_checkout_differs_from_npm(self):
+        self.assert_rejected(
+            "`@glaux-eth/sdk@0.15.0` is prepared in the repository checkout",
+            "`@glaux-eth/sdk@0.15.0` is published on npm",
+        )
+        self.assert_rejected("npm still serves `0.12.0`", "npm still serves `0.15.0`")
 
     def test_each_address_required(self):
         for role, address in self.facts["addresses"].items():
@@ -139,6 +235,23 @@ class ProfileTests(unittest.TestCase):
                 )
                 self.assertNotEqual(bad_window_eval, self.security)
                 self.assertTrue(list(check_security(bad_window_eval, self.facts)))
+
+    def test_security_glaux_release_scope(self):
+        for before, after in (
+            ("`v0.15.0`", "`v0.14.0`"),
+            ("local, undeployed k2 core candidate", "live k2 core candidate"),
+            (
+                "remains live on four Sepolia testnets (`canonical: false`)",
+                "remains live on four Sepolia testnets (`canonical: true`)",
+            ),
+            ("glaux-eth@protonmail.com", "security@example.com"),
+            ("are **unaudited**", "are audited"),
+            ("are for testnet use only", "are ready for mainnet use"),
+        ):
+            with self.subTest(before=before):
+                changed = self.security.replace(before, after, 1)
+                self.assertNotEqual(changed, self.security)
+                self.assertTrue(list(check_security(changed, self.facts)))
 
 
 if __name__ == "__main__":

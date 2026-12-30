@@ -14,13 +14,13 @@
 - **[Standalone FIPS 205 Solidity verifier](#repositories).** `GlauxSlhVerifier` verifies `SLH-DSA-SHA2-128s` in **2,058 B** runtime bytecode (127 SLOC, 0 storage slots, SHA-256 precompile only).
 - **[Ethereum Mainnet STARK proof](#what-the-stark-results-measure).** One Mainnet transaction verified **128 FIPS 205 signatures at `38,277 gas/sig`** including calldata, using a hash-only STARK with zero `crates.io` dependencies.
 
-[Recovery walkthrough](https://github.com/glaux-eth/glaux/blob/v0.14.0/docs/recovery-walkthrough.md) · [2-of-4 key loss simulator](https://github.com/glaux-eth/glaux/tree/v0.14.0/docs/survival-simulator) · [Device compatibility checks](https://github.com/glaux-eth/glaux/tree/v0.14.0/docs/device-probe)
+[Recovery walkthrough](https://github.com/glaux-eth/glaux/blob/v0.15.0/docs/recovery-walkthrough.md) · [2-of-4 key loss simulator](https://github.com/glaux-eth/glaux/tree/v0.15.0/docs/survival-simulator) · [Device compatibility checks](https://github.com/glaux-eth/glaux/tree/v0.15.0/docs/device-probe)
 
 ## Repositories
 
 | Project | What it does | Evidence |
 | --- | --- | --- |
-| [Glaux](https://github.com/glaux-eth/glaux) [`v0.14.0`](https://github.com/glaux-eth/glaux/releases/tag/v0.14.0) | Self-custodial personal smart account and [TypeScript SDK](https://github.com/glaux-eth/glaux/tree/v0.14.0/sdk) | Six core contracts at the same addresses on [4 Sepolia testnets](#testnet-deployments) |
+| [Glaux](https://github.com/glaux-eth/glaux) [`v0.15.0`](https://github.com/glaux-eth/glaux/releases/tag/v0.15.0) | Self-custodial personal smart account and [TypeScript SDK](https://github.com/glaux-eth/glaux/tree/v0.15.0/sdk) | Local k2 reference candidate and six frozen `v0.6.0` k1 contracts live on [4 Sepolia testnets](#testnet-deployments) |
 | [slh-dsa-verifier](https://github.com/glaux-eth/slh-dsa-verifier) [`v0.2.0`](https://github.com/glaux-eth/slh-dsa-verifier/releases/tag/v0.2.0) | Standalone Pure FIPS 205 Solidity verifier for `SLH-DSA-SHA2-128s` and optional ERC-7913 adapter | [**2,058 B** runtime, 127 SLOC](https://github.com/glaux-eth/slh-dsa-verifier/blob/v0.2.0/AUDIT_SCOPE.md) (frozen `GlauxSlhVerifier.sol` unchanged from `v0.1.0`), 0 storage slots, SHA-256 precompile only |
 | [leansphincs-verifier](https://github.com/glaux-eth/leansphincs-verifier) [`v0.1.0`](https://github.com/glaux-eth/leansphincs-verifier/releases/tag/v0.1.0) | Standalone Solidity and Yul verifier for `leanSPHINCS-160`, a stateless hash-based scheme using only Keccak-256 | [**5,692 B** runtime, ~93.1k gas](https://github.com/glaux-eth/leansphincs-verifier/releases/tag/v0.1.0), 0 storage slots, identical Prague and Osaka bytecode |
 | [pq-stark-prover](https://github.com/glaux-eth/pq-stark-prover) [`v1.2.0`](https://github.com/glaux-eth/pq-stark-prover/releases/tag/v1.2.0) | Rust STARK prover, Safe 1.5.0 Single-L2 (`9.38M–9.42M` tx gas, `> 128 KiB` wire), `Fp4Compact128 V2` (`C64`/`C128`, `< 128 KiB`), streaming Merkle ZK (up to `-99.98%` Merkle array RAM), Merge Tree L2 Solidity verifier (`12.01M` tx; `734 gas/record` est. at `C16384`), and 6/6 direct & STARK L2 PQ schemes (`SLH-DSA-SHA2-128s`, `leanSPHINCS-160`, `Falcon-512`, `ML-DSA-65`, experimental `Calendar-SHRINCS`, and stateful `leanXMSS-Poseidon2`) | [**38,277 gas/sig**](https://github.com/glaux-eth/pq-stark-prover/blob/v1.2.0/docs/evidence-v3.md#ethereum-mainnet-demonstration) for 128 SLH-DSA signatures in one Ethereum Mainnet transaction |
@@ -28,23 +28,21 @@
 
 **npm** · [`@glaux-eth/sdk@0.12.0`](https://www.npmjs.com/package/@glaux-eth/sdk/v/0.12.0) (latest) · [`@glaux-eth/slh-dsa-verifier@0.2.0`](https://www.npmjs.com/package/@glaux-eth/slh-dsa-verifier/v/0.2.0) (latest)
 
-`@glaux-eth/sdk@0.14.0` is prepared in the repository but not yet published on npm.
+`@glaux-eth/sdk@0.15.0` is prepared in the repository checkout. npm still serves `0.12.0` as `latest`.
 
 **[Zero-DKG STARK Quorum](https://github.com/glaux-eth/pq-stark-prover/tree/v1.2.0/quorum)** proves that enough people approved an action by count or voting weight. Each signer creates their own key. One proof covers up to 128 signers.
 At the capacity-16 fixture size, the [cubic blinded gas model](https://github.com/glaux-eth/pq-stark-prover/blob/v1.2.0/quorum/docs/security-council-profiles.md#modeled-transactions) favors the blinded proof over direct SLH-DSA verification from **5 signers** (`t* = 5`).
 The proposed [`IQuorumVerifier`](https://github.com/glaux-eth/pq-stark-prover/blob/v1.2.0/quorum/examples/IQuorumVerifier.sol) interface is part of [draft ERC-8569](https://ethereum-magicians.org/t/erc-8569-threshold-quorum-verifiers/30833).
 
-## New in Glaux `v0.14.0`
+## New in Glaux `v0.15.0`
 
-- **[Offline recovery web app](https://github.com/glaux-eth/glaux/tree/v0.14.0/apps/recovery-web) (introduced in `v0.13.0`).** Adds custom-chain support with pinned-runtime verification, offline multichain catch-up planning, in-page `AES-256-GCM` backup decryption with merged descriptor export, and the deterministic offline packager [`package_recovery_web.py`](https://github.com/glaux-eth/glaux/blob/v0.14.0/scripts/tools/package_recovery_web.py).
-- **Log-free recovery capsule.** The `GLXC` capsule and `FileCapsuleStore` support recovery without relying on event logs.
-- **SDK and command line.** Adds `coaGate`, `pqSeed`, `webauthnPqcCose`, `ensipPqDiscovery` and `glaux-sdk pq-recovery`, plus `glaux-device-qualification/1` export and verification for the [device probe](https://github.com/glaux-eth/glaux/blob/v0.14.0/docs/device-probe/index.html). The npm `0.12.0` package predates these additions.
-- **DeFi sessions.** Adds the opt-in `GlauxDefiSessionValidator` module.
-- **Code hash lock.** `codehash.lock` pins `49` entries (all `canonical: false`).
+Glaux `v0.15.0` includes the local, undeployed [k2 core candidate](https://github.com/glaux-eth/glaux/blob/v0.15.0/deploy/glaux-k2-testnet-candidate.json) (`canonical: false`). `GlauxSlhVerifier.sol` is unchanged at `2,058 B` of runtime bytecode.
 
-Earlier releases added the [`coa-lint` migration policy linter](https://github.com/glaux-eth/glaux/blob/v0.14.0/sdk/src/coaLint.ts), the opt-in [`GlauxStagioniEscrow` inheritance module](https://github.com/glaux-eth/glaux/blob/v0.14.0/src/modules/GlauxStagioniEscrow.sol), experimental [capability fragments](https://github.com/glaux-eth/glaux/blob/v0.14.0/src/modules/GlauxCapabilityFragmentAccount.sol) pairing a `Calendar-SHRINCS` fast path with a stateless `leanSPHINCS-160` fallback, the `Glaux7579Adapter` namespace-aware guard after migration to post-quantum signing, and `Glaux8151VouchModule` (relayable EIP-8151 vouches).
+- **[Offline recovery web app](https://github.com/glaux-eth/glaux/tree/v0.15.0/apps/recovery-web).** Adds two-key signing for key replacement and spending, JSON or QR handoff to a second device, dual-RPC freshness checks and offline `GLXC` recovery capsule verification. Deployment checks and transaction planning stay pinned to the live k1 runtimes.
+- **SDK policy and recovery.** [`policy.ts`](https://github.com/glaux-eth/glaux/blob/v0.15.0/sdk/src/policy.ts) adds five helpers for migrated accounts, covering activation and ERC-7579 policy and namespace encoding. SDK recovery hardening covers capsule validation, passphrase handling and file-backed storage.
+- **Code hash lock.** [`codehash.lock`](https://github.com/glaux-eth/glaux/blob/v0.15.0/codehash.lock) pins `50` entries, including the opt-in `GlauxCoa7579Validator` with its per-operation fee cap. All entries are marked `canonical: false`.
 
-The six core contracts (`F`, `V`, `C`, `R`, `I` and `Entry`) are byte-for-byte unchanged from `v0.6.0`. `GlauxSlhVerifier.sol` stays frozen at 2,058 B.
+Earlier releases added the [`coa-lint` migration policy linter](https://github.com/glaux-eth/glaux/blob/v0.15.0/sdk/src/coaLint.ts), the opt-in [`GlauxStagioniEscrow` inheritance module](https://github.com/glaux-eth/glaux/blob/v0.15.0/src/modules/GlauxStagioniEscrow.sol), experimental [capability fragments](https://github.com/glaux-eth/glaux/blob/v0.15.0/src/modules/GlauxCapabilityFragmentAccount.sol) pairing a `Calendar-SHRINCS` fast path with a stateless `leanSPHINCS-160` fallback, the `Glaux7579Adapter` namespace-aware guard after migration to post-quantum signing, and `Glaux8151VouchModule` (relayable EIP-8151 vouches).
 
 ## New in `pq-stark-prover` since `v0.9.0`
 
@@ -56,7 +54,7 @@ The six core contracts (`F`, `V`, `C`, `R`, `I` and `Entry`) are byte-for-byte u
 
 Glaux is designed primarily for everyday smartphone use while staying open to any mix of keys: device-bound phone keys, passkeys, FIDO2 security keys and hardware wallets. Each key gets one vote.
 
-| [Account design](https://github.com/glaux-eth/glaux/blob/v0.14.0/docs/comparison.md) | Authorization | Glaux |
+| [Account design](https://github.com/glaux-eth/glaux/blob/v0.15.0/docs/comparison.md) | Authorization | Glaux |
 | --- | --- | --- |
 | Single-owner passkey account | One passkey can authorize a transfer. | The classical core requires any 2 of 3 or 2 of 4 equal keys. |
 | EIP-7702 delegated account | The original private key can replace the delegation. | The account has no underlying EOA master key. |
@@ -68,7 +66,7 @@ Glaux is designed primarily for everyday smartphone use while staying open to an
 ### Module controls
 
 Experimental ERC-7579 modules are off by default. On every module call, Glaux checks the code hash and guards all 8 core storage slots.
-It blocks EIP-7702 delegation targets (`0xef0100`). You can disconnect a module in `O(1)` without calling its `onUninstall` code.
+The live k1 core blocks EIP-7702 delegation targets with the `0xef0100` prefix. The k2 candidate blocks the full `0xef01` prefix. You can disconnect a module in `O(1)` without calling its `onUninstall` code.
 
 **Daily spending limits are opt-in.** Each policy applies only to calls routed through its module.
 Before migration, `GlauxClassicalPolicyModule` supports rolling 24-hour caps, delays and a guardian freeze. Two current classical keys can still spend directly through the core during a freeze.
@@ -103,8 +101,8 @@ Only a STARK quorum proof can authorize changes to the roster or policy. The bli
 
 ## Testnet deployments
 
-The [Glaux candidate manifest](https://github.com/glaux-eth/glaux/blob/v0.14.0/deploy/glaux-k1-testnet-candidate.json) marks these deployments `canonical: false`.
-The six contracts frozen at `v0.6.0` passed [deployment, P-256 precompile and runtime code hash checks](https://github.com/glaux-eth/glaux/blob/v0.14.0/docs/multichain.md) on Ethereum Sepolia (`11155111`), Arbitrum Sepolia (`421614`), Base Sepolia (`84532`) and OP Sepolia (`11155420`).
+The frozen `v0.6.0` k1 core remains live on four Sepolia testnets (`canonical: false`). The [k1 deployment manifest](https://github.com/glaux-eth/glaux/blob/v0.15.0/deploy/glaux-k1-testnet-candidate.json) records the six contracts and their shared addresses.
+The six contracts passed [deployment, P-256 precompile and runtime code hash checks](https://github.com/glaux-eth/glaux/blob/v0.15.0/docs/multichain.md) on Ethereum Sepolia (`11155111`), Arbitrum Sepolia (`421614`), Base Sepolia (`84532`) and OP Sepolia (`11155420`).
 Live recovery and atomic catch-up passed on Ethereum Sepolia and a fresh Arbitrum Sepolia account ([recovery proof bundle](https://github.com/glaux-eth/glaux/tree/main/docs/proofs/issue-46), [runbook](https://github.com/glaux-eth/glaux/blob/main/docs/recovery-proof-runbook.md)).
 
 **[Keyless `v0.6.0` probes](https://github.com/glaux-eth/glaux/tree/main/docs/proofs/issue-47)**
