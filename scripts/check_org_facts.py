@@ -106,6 +106,31 @@ def glaux_baseline_claims(facts):
     )
 
 
+def check_glaux_scope(plain, facts):
+    # Required claims alone cannot catch contradictory text added beside them.
+    release = facts["releases"]["glaux"]
+    deployment = facts["historical_versions"]["glaux_deployments"]
+    for version in re.findall(r"\bGlaux (v\d+\.\d+\.\d+)\b", plain, re.IGNORECASE):
+        if version not in (release, deployment):
+            yield f"Unexpected Glaux version {version}"
+    for version, cut in re.findall(r"\b(v\d+\.\d+\.\d+) k([12])\b", plain):
+        expected = deployment if cut == "1" else release
+        if version != expected:
+            yield f"Expected {expected} for k{cut}, found {version}"
+    sdk_versions = (facts["npm"]["@glaux-eth/sdk"]["version"], release.removeprefix("v"))
+    for version in re.findall(r"@glaux-eth/sdk@(\d+\.\d+\.\d+)\b", plain):
+        if version not in sdk_versions:
+            yield f"Unexpected SDK version {version}"
+    for pattern in (
+        r"\b(?:live|deployed) k2\b",
+        r"\bk2(?: (?:core|reference|candidate|contracts?))*"
+        r" (?:(?:is|are|remains?|now) )*(?:live|deployed) on\b",
+    ):
+        match = re.search(pattern, plain, re.IGNORECASE)
+        if match:
+            yield f"k2 is local and undeployed: {match[0]}"
+
+
 def check_claims(readme, facts):
     # Keep visible labels and ignore Markdown emphasis and line wrapping.
     plain = LINK.sub(r"\1", readme).replace("`", "").replace("**", "")
@@ -119,6 +144,8 @@ def check_claims(readme, facts):
     deployment = facts["historical_versions"]["glaux_deployments"]
     slh_core = facts["historical_versions"]["slh_verifier_core"]
     sdk = facts["npm"]["@glaux-eth/sdk"]
+
+    yield from check_glaux_scope(plain, facts)
 
     for pattern in (
         r"\bv0\.5\.[01]\b", r"\b5,?490,?276\b", r"\b6 signers\b",
@@ -135,6 +162,12 @@ def check_claims(readme, facts):
         "cubic blinded gas model", f"Blinded quorum ({prover}, cubic baseline)",
         f"unchanged from {slh_core}",
         *glaux_baseline_claims(facts),
+        f"Local k2 reference candidate and six frozen {deployment} k1 contracts live on 4 Sepolia testnets",
+        "Deployment checks and transaction planning stay pinned to the live k1 runtimes.",
+        (
+            "The live k1 core blocks EIP-7702 delegation targets with the 0xef0100 prefix. "
+            "The k2 candidate blocks the full 0xef01 prefix."
+        ),
         f"New in Glaux {glaux}",
         f"Keyless {deployment} probes",
         f"codehash.lock pins {metrics['codehash_lock_entries']} entries, including the opt-in GlauxCoa7579Validator",
@@ -191,7 +224,9 @@ def check_security(security, facts):
     releases = facts["releases"]
     hist = facts["historical_versions"]
 
-    stale = re.search(r"\bv0\.5\.[01]\b", plain)
+    yield from check_glaux_scope(plain, facts)
+
+    stale =re.search(r"\bv0\.5\.[01]\b", plain)
     if stale:
         yield f"Stale prover release {stale[0]} in SECURITY.md"
 

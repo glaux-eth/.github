@@ -67,6 +67,11 @@ class ProfileTests(unittest.TestCase):
             ("New in Glaux `v0.15.0`", "New in Glaux `v0.14.0`"),
             ("local, undeployed [k2 core candidate]", "live [k2 core candidate]"),
             ("frozen `v0.6.0` k1 core remains live", "frozen `v0.15.0` k2 core remains live"),
+            ("Local k2 reference candidate", "Frozen k2 reference candidate"),
+            ("six frozen `v0.6.0` k1 contracts", "six frozen k2 contracts"),
+            ("pinned to the live k1 runtimes", "pinned to the k2 runtimes"),
+            ("The live k1 core blocks", "The core blocks"),
+            ("The k2 candidate blocks the full `0xef01`", "The k2 candidate blocks the full `0xef0100`"),
             ("`canonical: false`). `GlauxSlhVerifier.sol`", "`canonical: true`). `GlauxSlhVerifier.sol`"),
             ("is unchanged at `2,058 B`", "changed to `2,100 B`"),
             (
@@ -80,6 +85,29 @@ class ProfileTests(unittest.TestCase):
         ):
             with self.subTest(before=before):
                 self.assert_rejected(before, after)
+
+    def test_added_glaux_drift_even_if_current_claims_remain(self):
+        for claim, error in (
+            ("Glaux `v0.14.0` is the current release.", "Unexpected Glaux version v0.14.0"),
+            ("`@glaux-eth/sdk@0.14.0` is prepared.", "Unexpected SDK version 0.14.0"),
+            ("The `v0.15.0` k1 core is frozen.", "Expected v0.6.0 for k1, found v0.15.0"),
+            ("The `v0.6.0` k2 candidate is local.", "Expected v0.15.0 for k2, found v0.6.0"),
+            (
+                "The k2 core candidate is **live** on four\nSepolia testnets.",
+                "k2 is local and undeployed: k2 core candidate is live on",
+            ),
+            ("The deployed k2 core is frozen.", "k2 is local and undeployed: deployed k2"),
+        ):
+            with self.subTest(claim=claim):
+                self.assertEqual(list(check(claim + "\n" + self.readme, self.facts)), [error])
+                self.assertEqual(
+                    list(check_security(claim + "\n" + self.security, self.facts)), [error]
+                )
+
+    def test_accurate_k2_status_is_accepted(self):
+        claim = "The undeployed k2 candidate is not live on Sepolia.\n"
+        self.assertEqual(list(check(claim + self.readme, self.facts)), [])
+        self.assertEqual(list(check_security(claim + self.security, self.facts)), [])
 
     def test_codehash_lock(self):
         self.assert_rejected("pins `50` entries", "pins `49` entries")
