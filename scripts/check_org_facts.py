@@ -8,6 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 GITHUB = "https://github.com/glaux-eth/"
 PROVER = "pq-stark-prover"
+SECURITY_CONTACT = "glaux-eth@protonmail.com"
 CONTRACTS = {
     "F": "P256Verifier",
     "V": "GlauxSlhVerifier",
@@ -40,6 +41,11 @@ def check_links(readme, facts):
     core_link = f"[`{core}` core]({GITHUB}{PROVER}/releases/tag/{core})"
     if core_link not in readme:
         yield f"Expected historical soundness reference {core_link}"
+
+    for label, cut in (("k1 deployment manifest", "k1"), ("k2 core candidate", "k2")):
+        url = f"{GITHUB}glaux/blob/{releases['glaux']}/deploy/glaux-{cut}-testnet-candidate.json"
+        if f"[{label}]({url})" not in readme:
+            yield f"Expected {label} linked to {url}"
 
     for label, url in LINK.findall(readme):
         if not url.startswith(GITHUB):
@@ -91,6 +97,15 @@ def check_addresses(readme, addresses):
             yield f"Unknown address {address}"
 
 
+def glaux_baseline_claims(facts):
+    deployment = facts["historical_versions"]["glaux_deployments"]
+    release = facts["releases"]["glaux"]
+    return (
+        f"The frozen {deployment} k1 core remains live on four Sepolia testnets (canonical: false).",
+        f"Glaux {release} includes the local, undeployed k2 core candidate (canonical: false).",
+    )
+
+
 def check_claims(readme, facts):
     # Keep visible labels and ignore Markdown emphasis and line wrapping.
     plain = LINK.sub(r"\1", readme).replace("`", "").replace("**", "")
@@ -100,8 +115,10 @@ def check_claims(readme, facts):
     gas = q["gas_break_even_signers"]
     calldata = q["calldata_break_even_signers"]
     prover = facts["releases"][PROVER]
+    glaux = facts["releases"]["glaux"]
     deployment = facts["historical_versions"]["glaux_deployments"]
     slh_core = facts["historical_versions"]["slh_verifier_core"]
+    sdk = facts["npm"]["@glaux-eth/sdk"]
 
     for pattern in (
         r"\bv0\.5\.[01]\b", r"\b5,?490,?276\b", r"\b6 signers\b",
@@ -117,7 +134,16 @@ def check_claims(readme, facts):
     for claim in (
         "cubic blinded gas model", f"Blinded quorum ({prover}, cubic baseline)",
         f"unchanged from {slh_core}",
-        f"frozen at {deployment}", f"Keyless {deployment} probes",
+        *glaux_baseline_claims(facts),
+        f"New in Glaux {glaux}",
+        f"Keyless {deployment} probes",
+        f"codehash.lock pins {metrics['codehash_lock_entries']} entries, including the opt-in GlauxCoa7579Validator",
+        "All entries are marked canonical: false.",
+        f"GlauxSlhVerifier.sol is unchanged at {metrics['verifier_runtime_bytes']:,} B of runtime bytecode.",
+        (
+            f"@glaux-eth/sdk@{glaux.removeprefix('v')} is prepared in the repository checkout. "
+            f"npm still serves {sdk['version']} as {sdk['tag']}."
+        ),
         f"{metrics['verifier_runtime_bytes']:,} B runtime",
         f"{metrics['leansphincs_runtime_bytes']:,} B runtime",
         f"{gas} signers (t* = {gas})",
@@ -140,6 +166,7 @@ def check_claims(readme, facts):
             "Glaux account deployments are for testnet use with test funds, and "
             "independent security audits are pending."
         ),
+        SECURITY_CONTACT,
     ):
         if not re.search(r"(?<![\w,.])" + re.escape(claim), plain):
             yield f"Missing or inconsistent claim: {claim}"
@@ -177,7 +204,11 @@ def check_security(security, facts):
         yield f"Inaccurate release attribution in SECURITY.md: {misleading[0]}"
 
     for expected in (
-        f"six {hist['glaux_deployments']} contracts shipped with {releases['glaux']}",
+        *glaux_baseline_claims(facts),
+        "GlauxSlhVerifier.sol is unchanged.",
+        "All releases, prototypes and deployments are unaudited.",
+        "Glaux account deployments are for testnet use only.",
+        SECURITY_CONTACT,
         f"{hist['slh_verifier_core']} standalone verifier",
         f"unchanged in {releases['slh-dsa-verifier']}",
         f"core is tagged at {hist['prover_core']}",

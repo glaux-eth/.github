@@ -28,7 +28,7 @@ class ProfileTests(unittest.TestCase):
             "`v1.2.0` introduced `QuorumFp4WindowEval`",
             "capability fragments for delegated `SLH-DSA` spending",
             (
-                "- **[Capability fragments](https://github.com/glaux-eth/glaux/blob/v0.14.0/"
+                "- **[Capability fragments](https://github.com/glaux-eth/glaux/blob/v0.15.0/"
                 "src/modules/GlauxCapabilityFragmentAccount.sol) (experimental).** "
                 "The opt-in `GlauxCapabilityFragmentAccount` module defines delegated "
                 "`SLH-DSA` spending classes."
@@ -60,6 +60,40 @@ class ProfileTests(unittest.TestCase):
                 self.assert_rejected(f"{name}@{package['version']}", f"{name}@9.9.9")
                 self.assert_rejected(f"{name}/v/{package['version']}", f"{name}/v/9.9.9")
                 self.assert_rejected(f"({package['tag']})", "(next)")
+
+    def test_glaux_release_scope(self):
+        manifest_base = "https://github.com/glaux-eth/glaux/blob/v0.15.0/deploy"
+        for before, after in (
+            ("New in Glaux `v0.15.0`", "New in Glaux `v0.14.0`"),
+            ("local, undeployed [k2 core candidate]", "live [k2 core candidate]"),
+            ("frozen `v0.6.0` k1 core remains live", "frozen `v0.15.0` k2 core remains live"),
+            ("`canonical: false`). `GlauxSlhVerifier.sol`", "`canonical: true`). `GlauxSlhVerifier.sol`"),
+            ("is unchanged at `2,058 B`", "changed to `2,100 B`"),
+            (
+                f"[k2 core candidate]({manifest_base}/glaux-k2-testnet-candidate.json)",
+                f"[k2 core candidate]({manifest_base}/glaux-k1-testnet-candidate.json)",
+            ),
+            (
+                f"[k1 deployment manifest]({manifest_base}/glaux-k1-testnet-candidate.json)",
+                f"[k1 deployment manifest]({manifest_base}/glaux-k2-testnet-candidate.json)",
+            ),
+        ):
+            with self.subTest(before=before):
+                self.assert_rejected(before, after)
+
+    def test_codehash_lock(self):
+        self.assert_rejected("pins `50` entries", "pins `49` entries")
+        self.assert_rejected("opt-in `GlauxCoa7579Validator`", "opt-in `Glaux7579Adapter`")
+        self.assert_rejected("All entries are marked `canonical: false`", "All entries are canonical")
+        self.facts["metrics"]["codehash_lock_entries"] = 49
+        self.assertTrue(list(check(self.readme, self.facts)))
+
+    def test_sdk_checkout_differs_from_npm(self):
+        self.assert_rejected(
+            "`@glaux-eth/sdk@0.15.0` is prepared in the repository checkout",
+            "`@glaux-eth/sdk@0.15.0` is published on npm",
+        )
+        self.assert_rejected("npm still serves `0.12.0`", "npm still serves `0.15.0`")
 
     def test_each_address_required(self):
         for role, address in self.facts["addresses"].items():
@@ -139,6 +173,23 @@ class ProfileTests(unittest.TestCase):
                 )
                 self.assertNotEqual(bad_window_eval, self.security)
                 self.assertTrue(list(check_security(bad_window_eval, self.facts)))
+
+    def test_security_glaux_release_scope(self):
+        for before, after in (
+            ("`v0.15.0`", "`v0.14.0`"),
+            ("local, undeployed k2 core candidate", "live k2 core candidate"),
+            (
+                "remains live on four Sepolia testnets (`canonical: false`)",
+                "remains live on four Sepolia testnets (`canonical: true`)",
+            ),
+            ("glaux-eth@protonmail.com", "security@example.com"),
+            ("are **unaudited**", "are audited"),
+            ("are for testnet use only", "are ready for mainnet use"),
+        ):
+            with self.subTest(before=before):
+                changed = self.security.replace(before, after, 1)
+                self.assertNotEqual(changed, self.security)
+                self.assertTrue(list(check_security(changed, self.facts)))
 
 
 if __name__ == "__main__":

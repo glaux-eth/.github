@@ -1,6 +1,6 @@
 {
   "releases": {
-    "glaux": "v0.14.0",
+    "glaux": "v0.15.0",
     "slh-dsa-verifier": "v0.2.0",
     "leansphincs-verifier": "v0.1.0",
     "pq-stark-prover": "v1.2.0"
@@ -23,6 +23,7 @@
     "Entry": "0x1338667649bBfb818ee6d9F938CF34C3f722b79f"
   },
   "metrics": {
+    "codehash_lock_entries": 50,
     "mainnet_gas_per_signature": 38277,
     "verifier_runtime_bytes": 2058,
     "leansphincs_runtime_bytes": 5692,
