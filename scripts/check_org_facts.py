@@ -17,13 +17,12 @@ CONTRACTS = {
     "I": "GlauxAccount",
     "Entry": "GlauxEntry",
 }
-# Only the live proof bundles, their runbook, and post-release main benchmarks use the default branch.
+# Only the live proof bundles and their runbook use the default branch.
 LIVE_DOCS = {
     ("glaux", "tree/main/docs/proofs/issue-46"),
     ("glaux", "blob/main/docs/recovery-proof-runbook.md"),
     ("glaux", "tree/main/docs/proofs/issue-47"),
     ("glaux", "blob/main/docs/proofs/issue-47/live-v060-11155111.json"),
-    (PROVER, "blob/main/quorum/examples/safe-9of12/README.md#measured-safe-150-transaction"),
 }
 LINK = re.compile(r"\[([^\]]+)\]\(([^)]+)\)")
 VERSION = re.compile(r"\bv\d+\.\d+\.\d+\b")
@@ -167,7 +166,10 @@ def check_claims(readme, facts):
             yield f"Stale or misleading claim: {match[0]}"
 
     for claim in (
-        "cubic blinded gas model", f"Blinded quorum ({prover}, cubic baseline)",
+        "cubic blinded gas model", "Blinded quorum (historical cubic baseline)",
+        f"New in {PROVER} {prover}",
+        f"four pinned draft profiles with {metrics['prover_eip8288_vectors']} offline vectors",
+        f"Replays {metrics['prover_benchmark_rows']} rows across three columns",
         f"unchanged from {slh_core}",
         *glaux_baseline_claims(facts),
         f"Local k2 reference candidate and six frozen {deployment} k1 contracts live on 4 Sepolia testnets",
@@ -196,7 +198,7 @@ def check_claims(readme, facts):
             f"{q['safe_9_of_12_gas_ratio']}× against the local 9-approval Safe 1.5.0 benchmark "
             f"({q['safe_9_of_12_worst_case_gas']:,} worst-case gas)"
         ),
-        "unanimity or dominant weights yield zero signer-subset anonymity",
+        "A policy with only one qualifying signer set, such as unanimity, reveals that set to public observers.",
         (
             "ERC-4337 bundler estimates met the 500,000 verification gas limit only on "
             "Arbitrum Sepolia, Base Sepolia and OP Sepolia"
@@ -256,6 +258,8 @@ def check_security(security, facts):
         f"unchanged in {releases['slh-dsa-verifier']}",
         f"core is tagged at {hist['prover_core']}",
         f"Solidity verifier (contracts/src/) is unchanged in {releases[PROVER]}",
+        "Calendar-SHRINCS was retired in v2.0.0. Scheme ID 0x05 and its L2 program ID are reserved.",
+        f"four pinned draft profiles with {facts['metrics']['prover_eip8288_vectors']} offline vectors",
     ):
         if expected not in plain:
             yield f"Missing or inconsistent claim in SECURITY.md: {expected}"
