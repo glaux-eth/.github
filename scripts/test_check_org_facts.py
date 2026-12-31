@@ -2,7 +2,7 @@ import json
 import re
 import unittest
 
-from check_org_facts import ROOT, check, check_security
+from scripts.check_org_facts import ROOT, check, check_security
 
 
 class ProfileTests(unittest.TestCase):
@@ -182,6 +182,10 @@ class ProfileTests(unittest.TestCase):
         ):
             with self.subTest(value=value):
                 self.assert_rejected(value, "9" + value)
+        for metric in ("prover_eip8288_vectors", "prover_benchmark_rows"):
+            with self.subTest(metric=metric):
+                value = metrics[metric]
+                self.assert_rejected(f"`{value}`", f"`{value + 1}`")
 
     def test_estimates_and_verification_have_different_coverage(self):
         for value in ("500,000", "Base Sepolia and OP", "AA13", "714,172", "passed on all four"):
@@ -205,8 +209,8 @@ class ProfileTests(unittest.TestCase):
             "[pq-stark-prover](https://github.com/glaux-eth/pq-stark-prover) [`v9.9.9`]",
         )
         updated = updated.replace(
-            f"Blinded quorum (`{old}`, cubic baseline)",
-            "Blinded quorum (`v9.9.9`, cubic baseline)",
+            f"New in `pq-stark-prover` `{old}`",
+            "New in `pq-stark-prover` `v9.9.9`",
         )
         releases["pq-stark-prover"] = "v9.9.9"
         self.assertEqual(list(check(updated, self.facts)), [])
@@ -217,7 +221,7 @@ class ProfileTests(unittest.TestCase):
         self.assertTrue(list(check(self.readme + "extra line", self.facts)))
 
     def test_anonymity_boundary_required(self):
-        self.assert_rejected("unanimity or dominant weights", "some thresholds")
+        self.assert_rejected("only one qualifying signer set", "a few qualifying signer sets")
 
     def test_security_policy_matches(self):
         self.assertEqual(list(check_security(self.security, self.facts)), [])
@@ -227,6 +231,14 @@ class ProfileTests(unittest.TestCase):
                 self.assertTrue(list(check_security(stale, self.facts)))
         missing_slh = self.security.replace(self.facts["releases"]["slh-dsa-verifier"], "v9.9.9")
         self.assertTrue(list(check_security(missing_slh, self.facts)))
+        for before, after in (
+            ("was retired in", "was introduced in"),
+            ("Scheme ID `0x05`", "Scheme ID `0x06`"),
+        ):
+            with self.subTest(before=before):
+                changed = self.security.replace(before, after, 1)
+                self.assertNotEqual(changed, self.security)
+                self.assertTrue(list(check_security(changed, self.facts)))
         for bad_verb in ("added", "introduced"):
             with self.subTest(bad_verb=bad_verb):
                 bad_window_eval = self.security.replace(
@@ -244,7 +256,7 @@ class ProfileTests(unittest.TestCase):
                 "remains live on four Sepolia testnets (`canonical: false`)",
                 "remains live on four Sepolia testnets (`canonical: true`)",
             ),
-            ("glaux-eth@protonmail.com", "security@example.com"),
+            ("glaux-eth@protonmail.com", "the maintainer"),
             ("are **unaudited**", "are audited"),
             ("are for testnet use only", "are ready for mainnet use"),
         ):

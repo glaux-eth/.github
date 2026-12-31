@@ -23,16 +23,16 @@
 | [Glaux](https://github.com/glaux-eth/glaux) [`v0.15.0`](https://github.com/glaux-eth/glaux/releases/tag/v0.15.0) | Self-custodial personal smart account and [TypeScript SDK](https://github.com/glaux-eth/glaux/tree/v0.15.0/sdk) | Local k2 reference candidate and six frozen `v0.6.0` k1 contracts live on [4 Sepolia testnets](#testnet-deployments) |
 | [slh-dsa-verifier](https://github.com/glaux-eth/slh-dsa-verifier) [`v0.2.0`](https://github.com/glaux-eth/slh-dsa-verifier/releases/tag/v0.2.0) | Standalone Pure FIPS 205 Solidity verifier for `SLH-DSA-SHA2-128s` and optional ERC-7913 adapter | [**2,058 B** runtime, 127 SLOC total](https://github.com/glaux-eth/slh-dsa-verifier/blob/v0.2.0/AUDIT_SCOPE.md) (120 SLOC verifier contract + 7 SLOC interface; frozen `GlauxSlhVerifier.sol` unchanged from `v0.1.0`), 0 storage slots, SHA-256 precompile only |
 | [leansphincs-verifier](https://github.com/glaux-eth/leansphincs-verifier) [`v0.1.0`](https://github.com/glaux-eth/leansphincs-verifier/releases/tag/v0.1.0) | Standalone Solidity and Yul verifier for `leanSPHINCS-160`, a stateless hash-based scheme using only Keccak-256 | [**5,692 B** runtime, ~93.1k gas](https://github.com/glaux-eth/leansphincs-verifier/releases/tag/v0.1.0), 0 storage slots, identical Prague and Osaka bytecode |
-| [pq-stark-prover](https://github.com/glaux-eth/pq-stark-prover) [`v1.2.0`](https://github.com/glaux-eth/pq-stark-prover/releases/tag/v1.2.0) | Rust STARK prover, Safe 1.5.0 Single-L2 (`9.38M–9.42M` tx gas, `> 128 KiB` wire), `Fp4Compact128 V2` (`C64`/`C128`, `< 128 KiB`), streaming Merkle ZK (up to `-99.98%` Merkle array RAM), Merge Tree L2 Solidity verifier (`12.01M` tx; `734 gas/record` est. at `C16384`), and 6/6 direct & STARK L2 PQ schemes (`SLH-DSA-SHA2-128s`, `leanSPHINCS-160`, `Falcon-512`, `ML-DSA-65`, experimental `Calendar-SHRINCS`, and stateful `leanXMSS-Poseidon2`) | [**38,277 gas/sig**](https://github.com/glaux-eth/pq-stark-prover/blob/v1.2.0/docs/evidence-v3.md#ethereum-mainnet-demonstration) for 128 SLH-DSA signatures in one Ethereum Mainnet transaction |
+| [pq-stark-prover](https://github.com/glaux-eth/pq-stark-prover) [`v2.0.0`](https://github.com/glaux-eth/pq-stark-prover/releases/tag/v2.0.0) | Rust STARK prover and Solidity verifiers for five active post-quantum signature families, with zero `crates.io` dependencies | [**38,277 gas/sig**](https://github.com/glaux-eth/pq-stark-prover/blob/v2.0.0/docs/evidence-v3.md#ethereum-mainnet-demonstration) for 128 SLH-DSA signatures in one Ethereum Mainnet transaction |
 | [fips205-evm-bench](https://github.com/glaux-eth/fips205-evm-bench) | FIPS 205 conformance and EVM gas benchmarks | [Python and Solidity agree](https://github.com/glaux-eth/fips205-evm-bench/blob/main/reports/reproduction.md) on 180 vector entries covering 173 distinct inputs |
 
 **npm** · [`@glaux-eth/sdk@0.12.0`](https://www.npmjs.com/package/@glaux-eth/sdk/v/0.12.0) (latest) · [`@glaux-eth/slh-dsa-verifier@0.2.0`](https://www.npmjs.com/package/@glaux-eth/slh-dsa-verifier/v/0.2.0) (latest)
 
 `@glaux-eth/sdk@0.15.0` is prepared in the repository checkout. npm still serves `0.12.0` as `latest`.
 
-**[Zero-DKG STARK Quorum](https://github.com/glaux-eth/pq-stark-prover/tree/v1.2.0/quorum)** proves that enough people approved an action by count or voting weight. Each signer creates their own key. One proof covers up to 128 signers.
-At the capacity-16 fixture size, the [cubic blinded gas model](https://github.com/glaux-eth/pq-stark-prover/blob/v1.2.0/quorum/docs/security-council-profiles.md#modeled-transactions) favors the blinded proof over direct SLH-DSA verification from **5 signers** (`t* = 5`).
-The proposed [`IQuorumVerifier`](https://github.com/glaux-eth/pq-stark-prover/blob/v1.2.0/quorum/examples/IQuorumVerifier.sol) interface is part of [draft ERC-8569](https://ethereum-magicians.org/t/erc-8569-threshold-quorum-verifiers/30833).
+**[Zero-DKG STARK Quorum](https://github.com/glaux-eth/pq-stark-prover/tree/v2.0.0/quorum)** proves that approvals meet a count or voting weight threshold. Each signer generates an independent key. One proof covers up to 128 signers.
+At capacity 16, the [cubic blinded gas model](https://github.com/glaux-eth/pq-stark-prover/blob/v2.0.0/quorum/docs/security-council-profiles.md#modeled-transactions) breaks even with direct SLH-DSA verification at **5 signers** (`t* = 5`).
+The [`IQuorumVerifier`](https://github.com/glaux-eth/pq-stark-prover/blob/v2.0.0/quorum/examples/IQuorumVerifier.sol) interface is part of [draft ERC-8569](https://github.com/ethereum/ERCs/pull/2400).
 
 ## New in Glaux `v0.15.0`
 
@@ -42,13 +42,14 @@ Glaux `v0.15.0` includes the local, undeployed [k2 core candidate](https://githu
 - **SDK policy and recovery.** [`policy.ts`](https://github.com/glaux-eth/glaux/blob/v0.15.0/sdk/src/policy.ts) adds five helpers for migrated accounts, covering activation and ERC-7579 policy and namespace encoding. SDK recovery hardening covers capsule validation, passphrase handling and file-backed storage.
 - **Code hash lock.** [`codehash.lock`](https://github.com/glaux-eth/glaux/blob/v0.15.0/codehash.lock) pins `50` entries, including the opt-in `GlauxCoa7579Validator` with its per-operation fee cap. All entries are marked `canonical: false`.
 
-Earlier releases added the [`coa-lint` migration policy linter](https://github.com/glaux-eth/glaux/blob/v0.15.0/sdk/src/coaLint.ts), the opt-in [`GlauxStagioniEscrow` inheritance module](https://github.com/glaux-eth/glaux/blob/v0.15.0/src/modules/GlauxStagioniEscrow.sol), experimental [capability fragments](https://github.com/glaux-eth/glaux/blob/v0.15.0/src/modules/GlauxCapabilityFragmentAccount.sol) pairing a `Calendar-SHRINCS` fast path with a stateless `leanSPHINCS-160` fallback, the `Glaux7579Adapter` namespace-aware guard after migration to post-quantum signing, and `Glaux8151VouchModule` (relayable EIP-8151 vouches).
+Earlier Glaux releases added the [`coa-lint` migration policy linter](https://github.com/glaux-eth/glaux/blob/v0.15.0/sdk/src/coaLint.ts), the opt-in [`GlauxStagioniEscrow` inheritance module](https://github.com/glaux-eth/glaux/blob/v0.15.0/src/modules/GlauxStagioniEscrow.sol), experimental [capability fragments](https://github.com/glaux-eth/glaux/blob/v0.15.0/src/modules/GlauxCapabilityFragmentAccount.sol) with a stateless `leanSPHINCS-160` fallback, the `Glaux7579Adapter` namespace-aware guard for post-quantum accounts, and `Glaux8151VouchModule` for relayable EIP-8151 vouches.
 
-## New in `pq-stark-prover` since `v0.9.0`
+## New in `pq-stark-prover` `v2.0.0`
 
-- **Compact proofs.** `v1.0.0` added `Fp4Compact128 V2`, with `C64` and `C128` proofs under `128 KiB` and live Sepolia receipts.
-- **Norm routine.** `v1.1.0` added `Coset4Norm.yul` (`314 B`) and specialized `QuorumFp4WindowEval`.
-- **Standalone ERC-1271.** `v1.2.0` rewrote `QuorumFp4WindowEval` (`22,464 B`, `−1,803 B`), cutting `Fp4Compact128 V2` verification execution gas by about `356k`. The outer transaction gas limit required by standalone ERC-1271 calls (`C64`/`C128`), including the EIP-150 63/64 forwarding reserve, now fits Osaka’s `16,777,216` cap. For a full Safe 1.5.0 `execTransaction`, the required outer limit still exceeds that cap across its four nested calls.
+- **[Five active signature families](https://github.com/glaux-eth/pq-stark-prover/blob/v2.0.0/README.md#five-scheme-comparison-v200).** Direct Solidity and recursive STARK L2 verifiers cover `SLH-DSA-SHA2-128s`, `leanSPHINCS-160`, `Falcon-512`, `ML-DSA-65` and stateful `leanXMSS`, with draft ERC-8569 adapters for each. The release retires Calendar-SHRINCS and reserves scheme ID `0x05`.
+- **[Standalone EIP-8288 draft adapter](https://github.com/glaux-eth/pq-stark-prover/blob/v2.0.0/README.md#eip-8288-draft-adapter).** Supports `no_std` builds and covers four pinned draft profiles with `211` offline vectors.
+- **[Offline Ethereum PQ benchmark](https://github.com/glaux-eth/pq-stark-prover/blob/v2.0.0/README.md#offline-ethereum-pq-benchmark).** Replays `23` rows across three columns covering prover results, raw EVM verifiers and draft protocol models. Calldata-bearing rows use both `40` and `64 gas/B` floors.
+- **[Wave A prover speedups](https://github.com/glaux-eth/pq-stark-prover/blob/v2.0.0/README.md#prover-throughput-improvements-and-hardware-expectations).** Parallel FFTs, Merkle reduction and query evaluation preserve the proof format. Eligible Merkle trees cache 16-leaf group roots, and ML-DSA-65 reuses L1a preprocessing.
 
 ## Who controls the account?
 
@@ -61,7 +62,7 @@ Glaux is designed primarily for everyday smartphone use while staying open to an
 | Service-cosigned wallet | A provider participates in signing. | The holder can replace a lost classical key with two current classical keys. |
 | Multisig with chain-specific rotations | Each network requires a separate set of signatures. | Sign once and deliver the changes in order on each network. |
 
-**Keep signing keys independent.** If one unlocked phone or sync account controls two classical keys, it can spend through the core. In a 2-of-4 setup, two offline keys cover loss of the phone. They cannot stop someone who controls both daily keys.
+**Keep signing keys independent.** In a 2-of-4 setup, two offline keys cover loss of the phone. An unlocked phone or sync account with access to two classical keys can authorize spending.
 
 ### Module controls
 
@@ -84,7 +85,7 @@ Only your post-quantum keys can approve a core upgrade. Two must sign the exact 
 
 ## Recovery on a new network
 
-With your current keys and public chain data, you need **`0 B` of private backup** for published changes. Recovery on a new network runs through `GlauxEntry` as a standard native-gas Ethereum transaction—no vendor server, no ERC-4337 bundler, and no seven-day wait.
+With your current keys and public chain data, you need **`0 B` of private backup** for published changes. Submit recovery on a new network through `GlauxEntry` as a standard native-gas Ethereum transaction.
 Old keys remain valid on each network until it receives the change.
 
 1. **Rebuild the history.** Start with your address or creation record (`BirthSegment`). A compatible client can rebuild published changes from public logs and transaction data. Keep the creation proofs and any unpublished signed changes. If a node has dropped the history, use another source or a saved copy.
@@ -92,12 +93,13 @@ Old keys remain valid on each network until it receives the change.
 
 ## What the STARK results measure
 
-The Mainnet batch and blinded quorum use hash-only STARK proofs with no pairings, no trusted setup and zero `crates.io` dependencies. The [`pq-stark-prover` README](https://github.com/glaux-eth/pq-stark-prover/blob/v1.2.0/README.md#zero-dkg-stark-quorum) has the full gas tables and reproduction steps.
+The Mainnet batch and blinded quorum use hash-only STARK proofs without pairings or a trusted setup. The [`pq-stark-prover` README](https://github.com/glaux-eth/pq-stark-prover/blob/v2.0.0/README.md#zero-dkg-stark-quorum) has the gas tables and reproduction steps.
 
-- **[Mainnet batch proof](https://github.com/glaux-eth/pq-stark-prover/blob/v1.2.0/README.md#verify-mainnet).** One key signed 128 distinct synthetic operation hashes (`4,899,342` gas including calldata, excluding off-chain proving). The soundness bound for the [`v0.3.1` core](https://github.com/glaux-eth/pq-stark-prover/releases/tag/v0.3.1) applies to classical proof soundness.
-- **Blinded quorum (`v1.2.0`, cubic baseline).** At capacity 16 (2-approval fixture: `4,915,856` worst-case tx gas, `29.3%` of the EIP-7825 cap), the cubic model breaks even against direct `SLH-DSA-SHA2-128s` verification at **5 signers** for gas (`t* = 5`) and **14 signers** for calldata. For `9-of-12`, raw verification costs **1.8031×** in the 2-approval model extrapolation and **1.65×** against the [local 9-approval Safe 1.5.0 benchmark](https://github.com/glaux-eth/pq-stark-prover/blob/main/quorum/examples/safe-9of12/README.md#measured-safe-150-transaction) (`5,364,514` worst-case gas).
+- **[Mainnet batch proof](https://github.com/glaux-eth/pq-stark-prover/blob/v2.0.0/README.md#verify-mainnet).** One key signed 128 distinct synthetic operation hashes. The transaction used `4,899,342` gas including calldata. The frozen [`v0.3.1` core](https://github.com/glaux-eth/pq-stark-prover/releases/tag/v0.3.1) documents the classical proof soundness bound.
+- **Blinded quorum (historical cubic baseline).** At capacity 16, the 2-approval fixture models `4,915,856` worst-case tx gas (`29.3%` of the EIP-7825 cap). Compared with direct `SLH-DSA-SHA2-128s` verification, the cubic model breaks even at **5 signers** for gas (`t* = 5`) and **14 signers** for calldata. For `9-of-12`, raw verification costs **1.8031×** in the 2-approval model extrapolation and **1.65×** against the [local 9-approval Safe 1.5.0 benchmark](https://github.com/glaux-eth/pq-stark-prover/blob/v2.0.0/quorum/examples/safe-9of12/README.md#measured-safe-150-transaction) (`5,364,514` worst-case gas).
+- **[Compact Fp4 verification](https://github.com/glaux-eth/pq-stark-prover/blob/v2.0.0/quorum/examples/fp4-erc8569/README.md#measured-gas-and-wire-sizes).** Live Sepolia transactions for `Fp4Compact128 V2` at `C64` and `C128` were under `128 KiB` signed. The `v1.2.0` fixtures fit Osaka’s transaction gas cap for standalone ERC-1271 calls. Safe 1.5.0 `execTransaction` requires a gas limit above that cap because of nested EIP-150 forwarding.
 
-Only a STARK quorum proof can authorize changes to the roster or policy. The blinded proof explores signer-subset anonymity for public observers. The coordinator sees who signed, and policies with unanimity or dominant weights yield zero signer-subset anonymity.
+The quorum controller requires a STARK proof for roster and policy changes. The coordinator sees who signed. A policy with only one qualifying signer set, such as unanimity, reveals that set to public observers.
 
 ## Testnet deployments
 
