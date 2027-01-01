@@ -49,7 +49,7 @@ Earlier Glaux releases added the [`coa-lint` migration policy linter](https://gi
 - **[Five active signature families](https://github.com/glaux-eth/pq-stark-prover/blob/v2.0.0/README.md#five-scheme-comparison-v200).** Direct Solidity and recursive STARK L2 verifiers cover `SLH-DSA-SHA2-128s`, `leanSPHINCS-160`, `Falcon-512`, `ML-DSA-65` and stateful `leanXMSS`, with draft ERC-8569 adapters for each. The release retires Calendar-SHRINCS and reserves scheme ID `0x05`.
 - **[Standalone EIP-8288 draft adapter](https://github.com/glaux-eth/pq-stark-prover/blob/v2.0.0/README.md#eip-8288-draft-adapter).** Supports `no_std` builds and covers four pinned draft profiles with `211` offline vectors.
 - **[Offline Ethereum PQ benchmark](https://github.com/glaux-eth/pq-stark-prover/blob/v2.0.0/README.md#offline-ethereum-pq-benchmark).** Replays `23` rows across three columns covering prover results, raw EVM verifiers and draft protocol models. Calldata-bearing rows use both `40` and `64 gas/B` floors.
-- **[Wave A prover speedups](https://github.com/glaux-eth/pq-stark-prover/blob/v2.0.0/README.md#prover-throughput-improvements-and-hardware-expectations).** Parallel FFTs, Merkle reduction and query evaluation preserve the proof format. Eligible Merkle trees cache 16-leaf group roots, and ML-DSA-65 reuses L1a preprocessing.
+- **[Prover throughput speedups](https://github.com/glaux-eth/pq-stark-prover/blob/v2.0.0/README.md#prover-throughput-improvements-and-hardware-expectations).** Parallel FFTs, Merkle reduction and query evaluation preserve the proof format. Eligible Merkle trees cache 16-leaf group roots, and ML-DSA-65 reuses L1a preprocessing.
 
 ## Who controls the account?
 
